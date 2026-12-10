@@ -320,16 +320,30 @@ function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false, ga
   context.fillRect(x - 25, floorY - 5, 14, 3);
   context.fillRect(x + 8, floorY - 5, 14, 3);
 
+  context.strokeStyle = "#5a171b";
+  context.lineWidth = 9;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(x - 25, floorY - 69);
+  context.lineTo(x - 37, floorY - 47);
+  context.moveTo(x + 25, floorY - 69);
+  context.lineTo(x + 37, floorY - 47);
+  context.stroke();
+  context.fillStyle = "#292a2d";
+  context.fillRect(x - 42, floorY - 49, 10, 9);
+  context.fillRect(x + 32, floorY - 49, 10, 9);
   context.fillStyle = "#5a171b";
-  context.fillRect(x - 31, floorY - 83, 62, 59);
-  context.fillRect(x - 39, floorY - 75, 16, 43);
-  context.fillRect(x + 23, floorY - 75, 16, 43);
+  context.beginPath();
+  context.ellipse(x, floorY - 54, 37, 34, 0, 0, Math.PI * 2);
+  context.fill();
   context.fillStyle = "#762329";
-  context.fillRect(x - 27, floorY - 79, 10, 44);
-  context.fillRect(x + 17, floorY - 77, 9, 41);
+  context.beginPath();
+  context.ellipse(x - 21, floorY - 52, 12, 24, -0.15, 0, Math.PI * 2);
+  context.ellipse(x + 21, floorY - 52, 12, 24, 0.15, 0, Math.PI * 2);
+  context.fill();
   context.fillStyle = "#421417";
-  context.fillRect(x - 4, floorY - 80, 8, 55);
-  context.fillRect(x - 32, floorY - 34, 64, 10);
+  context.fillRect(x - 4, floorY - 76, 8, 43);
+  context.fillRect(x - 23, floorY - 26, 46, 5);
 
   context.fillStyle = "#b5c8c0";
   context.fillRect(x - 14, floorY - 77, 28, 50);
@@ -348,6 +362,10 @@ function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false, ga
   context.fillStyle = "#eee1bc";
   context.fillRect(x - 17, floorY - 121, 34, 31);
   context.fillRect(x - 22, floorY - 113, 44, 18);
+  context.fillStyle = "#d8d1c0";
+  context.fillRect(x - 21, floorY - 124, 42, 8);
+  context.fillRect(x - 24, floorY - 119, 5, 15);
+  context.fillRect(x + 19, floorY - 119, 5, 15);
   context.fillStyle = "#38383a";
   context.fillRect(x - 13, floorY - 116, 28, 27);
   if (frontal) {
@@ -367,6 +385,30 @@ function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false, ga
     context.fillRect(x - 4, floorY - 96, 3, 2);
     context.fillRect(x + 2, floorY - 96, 3, 2);
     context.fillRect(x - 2, floorY - 87, 4, 6);
+    context.fillStyle = "#d2c2a2";
+    context.beginPath();
+    context.ellipse(x, floorY - 92, 12, 7, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#403538";
+    context.fillRect(x - 4, floorY - 97, 8, 4);
+    context.strokeStyle = "#b8a47e";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(x - 10, floorY - 108, 7, 0, Math.PI * 2);
+    context.arc(x + 10, floorY - 108, 7, 0, Math.PI * 2);
+    context.moveTo(x - 3, floorY - 108);
+    context.lineTo(x + 3, floorY - 108);
+    context.moveTo(x - 17, floorY - 108);
+    context.lineTo(x - 21, floorY - 106);
+    context.moveTo(x + 17, floorY - 108);
+    context.lineTo(x + 21, floorY - 106);
+    context.stroke();
+    context.strokeStyle = "#463b3d";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.moveTo(x - 6, floorY - 85);
+    context.quadraticCurveTo(x, floorY - 81, x + 6, floorY - 85);
+    context.stroke();
   } else {
     context.fillRect(x + facing * 10, floorY - 108, 12, 11);
     context.fillStyle = "#e8dcc0";
@@ -374,6 +416,19 @@ function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false, ga
     context.fillStyle = "#17181a";
     context.fillRect(x + facing * 8, floorY - 110, 4, 4);
     context.fillRect(x + facing * 18, floorY - 99, 3, 2);
+    context.strokeStyle = "#b8a47e";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(x + facing * 13, floorY - 107, 7, 0, Math.PI * 2);
+    context.moveTo(x + facing * 20, floorY - 107);
+    context.lineTo(x + facing * 24, floorY - 106);
+    context.stroke();
+    context.fillStyle = "#d2c2a2";
+    context.beginPath();
+    context.ellipse(x + facing * 20, floorY - 93, 10, 7, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#403538";
+    context.fillRect(x + facing * 24, floorY - 97, 5, 4);
   }
 
   context.fillStyle = "#e9dfc6";
