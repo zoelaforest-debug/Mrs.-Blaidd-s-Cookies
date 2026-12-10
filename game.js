@@ -634,23 +634,12 @@ function drawCandy(x, floorY, facing = -1, gaitPhase = 0, gaitStrength = 0, wing
 
   const drawWing = (side) => {
     context.save();
-    context.translate(x + side * 34, floorY - 91);
+    context.translate(x + side * 31, floorY - 88);
     context.rotate(side * flap);
     context.fillStyle = "#fffbed";
     context.beginPath();
-    context.moveTo(0, 0);
-    context.quadraticCurveTo(side * 32, -25, side * 67, -42);
-    context.lineTo(side * 108, -67);
-    context.quadraticCurveTo(side * 104, -35, side * 91, -12);
-    context.quadraticCurveTo(side * 112, 6, side * 92, 24);
-    context.quadraticCurveTo(side * 78, 42, side * 58, 25);
-    context.quadraticCurveTo(side * 38, 48, side * 23, 24);
-    context.quadraticCurveTo(side * 10, 34, 0, 15);
-    context.closePath();
+    context.ellipse(side * 22, 3, 42, 19, side * -0.16, 0, Math.PI * 2);
     context.fill();
-    context.strokeStyle = "#d8ceb0";
-    context.lineWidth = 2.5;
-    context.stroke();
     context.restore();
   };
   drawWing(-1);
