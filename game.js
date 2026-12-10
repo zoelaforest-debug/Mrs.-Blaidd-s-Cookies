@@ -24,11 +24,11 @@ const ingredients = [
     ]
   },
   {
-    item: "Sugar", neighbor: "The Candyman", title: "The Sweet Shop", color: "#bd6d77", health: 5,
+    item: "Sugar", neighbor: "Candy", title: "The Sweet Shop", color: "#f6a8ce", health: 5,
     dialogue: [
-      { speaker: "The Candyman", text: "Sugar makes everything sweeter. Almost everything." },
+      { speaker: "Candy", text: "You won't get my sugar, Flopsy. My wings are quicker than you think." },
       { speaker: "Flopsy", text: "I just need some for the cookies." },
-      { speaker: "The Candyman", text: "Then come closer, little taste-tester." }
+      { speaker: "Candy", text: "Then let's see if you can keep up!" }
     ]
   },
   {
@@ -181,7 +181,13 @@ function startBattle(isFinal) {
     tonguePhase: "idle",
     tongueTimer: 1.2,
     tongueDirection: -1,
-    tongueHit: false
+    tongueHit: false,
+    wingPhase: 0,
+    wingState: "idle",
+    wingTimer: 1.1,
+    windX: 0,
+    windDirection: -1,
+    windHit: false
   };
   setMessage(`${bossDialogue[0].speaker}: ${bossDialogue[0].text} Press E to continue.`);
 }
@@ -190,7 +196,7 @@ function advanceBossDialogue() {
   dialogueIndex += 1;
   if (dialogueIndex >= bossDialogue.length) {
     scene = "battle";
-    setMessage(`${boss.name} attacks! Move, jump, and press Space to swing.`);
+    setMessage(`${boss.name} attacks! Move, jump, and press Space to kick.`);
     return;
   }
   const line = bossDialogue[dialogueIndex];
@@ -238,17 +244,19 @@ function takeDamage() {
 
 function attack() {
   if (scene !== "battle" || !boss || attackCooldown > 0) return;
+  player.kickTimer = 0.28;
+  player.kickFacing = player.facing;
   const horizontalDistance = player.x - boss.x;
   const isMehlFight = !finalFight && stageIndex === 1;
   if (isMehlFight) {
     const isBehind = horizontalDistance * boss.facing < 0;
     const isFacingMehl = player.facing === Math.sign(-horizontalDistance);
     if (Math.abs(horizontalDistance) >= 118) {
-      setMessage("Get closer to Mehl before swinging.");
+      setMessage("Get closer to Mehl before kicking.");
       return;
     }
     if (!isBehind || !isFacingMehl) {
-      setMessage("Mehl is watching the front! Get behind him and face him to strike.");
+      setMessage("Mehl is watching the front! Get behind him and face him to kick.");
       return;
     }
   } else if (Math.abs(horizontalDistance) >= 94) {
@@ -267,7 +275,7 @@ function handleKeyDown(event) {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(key)) event.preventDefault();
   keys.add(key.toLowerCase());
   if (!event.repeat && ["w", "arrowup"].includes(key.toLowerCase()) && player.jumpHeight === 0) {
-    player.jumpVelocity = 265;
+    player.jumpVelocity = 340;
   }
   if (!event.repeat && ["e", "enter"].includes(key.toLowerCase())) interact();
 }
@@ -581,36 +589,133 @@ function drawMehl(x, floorY, facing = -1, gaitPhase = 0, gaitStrength = 0) {
   context.restore();
 }
 
-function drawCandyman(x, floorY, facing, gaitPhase, gaitStrength, scale = 2.3) {
-  drawPerson(x, floorY, "#b74b73", false, facing, 0, gaitPhase, gaitStrength, scale);
+function drawCandy(x, floorY, facing = -1, gaitPhase = 0, gaitStrength = 0, wingPhase = 0, wingStrength = 0) {
+  const stride = Math.sin(gaitPhase) * 4 * gaitStrength;
+  const bob = Math.abs(Math.sin(gaitPhase)) * 1.5 * gaitStrength;
+  const flap = Math.sin(wingPhase) * 0.62 * wingStrength;
   context.save();
-  context.translate(x, floorY);
-  context.scale(scale, scale);
+  context.fillStyle = "rgb(38 57 45 / 30%)";
+  context.fillRect(x - 70, floorY - 2, 140, 6);
+  context.translate(x, floorY - bob);
+  context.scale(1.4, 1.4);
   context.translate(-x, -floorY);
-  context.fillStyle = "#f6eadb";
-  context.fillRect(x - 15, floorY - 91, 30, 28);
-  context.fillRect(x - 20, floorY - 67, 40, 6);
-  context.fillStyle = "#bd5977";
-  context.fillRect(x - 11, floorY - 86, 7, 17);
-  context.fillRect(x + 4, floorY - 86, 7, 17);
-  context.fillRect(x - 18, floorY - 65, 36, 5);
-  context.fillStyle = "#f3d37c";
-  context.fillRect(x - 4, floorY - 60, 8, 7);
-  context.fillRect(x - 4, floorY - 48, 8, 7);
-  context.strokeStyle = "#7b344f";
-  context.lineWidth = 5;
+
+  const drawWing = (side) => {
+    context.save();
+    context.translate(x + side * 34, floorY - 91);
+    context.rotate(side * flap);
+    context.fillStyle = "#fffbed";
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.quadraticCurveTo(side * 32, -25, side * 67, -42);
+    context.lineTo(side * 108, -67);
+    context.quadraticCurveTo(side * 104, -35, side * 91, -12);
+    context.quadraticCurveTo(side * 112, 6, side * 92, 24);
+    context.quadraticCurveTo(side * 78, 42, side * 58, 25);
+    context.quadraticCurveTo(side * 38, 48, side * 23, 24);
+    context.quadraticCurveTo(side * 10, 34, 0, 15);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "#e8e1c0";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(side * 20, 12);
+    context.quadraticCurveTo(side * 58, -4, side * 92, 24);
+    context.moveTo(side * 40, 10);
+    context.lineTo(side * 75, 30);
+    context.stroke();
+    context.restore();
+  };
+  drawWing(-1);
+  drawWing(1);
+
+  context.fillStyle = "#f2a66f";
+  context.fillRect(x - 18 + stride, floorY - 48, 13, 43);
+  context.fillRect(x + 5 - stride, floorY - 48, 13, 43);
+  context.fillStyle = "#f2a66f";
   context.beginPath();
-  context.moveTo(x + facing * 28, floorY - 78);
-  context.lineTo(x + facing * 48, floorY - 4);
+  context.ellipse(x - 23 + stride, floorY - 4, 22, 10, 0, 0, Math.PI * 2);
+  context.ellipse(x + 22 - stride, floorY - 4, 22, 10, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#db895a";
+  context.fillRect(x - 33 + stride, floorY - 3, 10, 3);
+  context.fillRect(x - 20 + stride, floorY - 1, 10, 3);
+  context.fillRect(x + 14 - stride, floorY - 3, 10, 3);
+  context.fillRect(x + 27 - stride, floorY - 1, 10, 3);
+
+  context.fillStyle = "#fffbed";
+  context.fillRect(x - 20, floorY - 121, 40, 29);
+  context.beginPath();
+  context.moveTo(x - 43, floorY - 104);
+  context.lineTo(x + 43, floorY - 104);
+  context.lineTo(x + 63, floorY - 35);
+  context.quadraticCurveTo(x + 4, floorY - 13, x - 63, floorY - 35);
+  context.closePath();
+  context.fill();
+  context.fillStyle = "#ffa9d2";
+  context.beginPath();
+  context.moveTo(x - 31, floorY - 105);
+  context.lineTo(x + 31, floorY - 105);
+  context.lineTo(x + 67, floorY - 36);
+  context.quadraticCurveTo(x + 5, floorY - 4, x - 67, floorY - 36);
+  context.closePath();
+  context.fill();
+  context.fillStyle = "#f58ebf";
+  context.fillRect(x - 26, floorY - 100, 52, 6);
+
+  context.fillStyle = "#fffbed";
+  context.beginPath();
+  context.ellipse(x, floorY - 151, 59, 57, 0, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.ellipse(x - 19, floorY - 202, 9, 25, -0.15, 0, Math.PI * 2);
+  context.ellipse(x + 17, floorY - 202, 9, 25, 0.15, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#eee5c7";
+  context.beginPath();
+  context.ellipse(x - 19, floorY - 202, 4, 17, -0.15, 0, Math.PI * 2);
+  context.ellipse(x + 17, floorY - 202, 4, 17, 0.15, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#ffffff";
+  context.beginPath();
+  context.ellipse(x - 27, floorY - 159, 20, 25, 0, 0, Math.PI * 2);
+  context.ellipse(x + 27, floorY - 159, 20, 25, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#3e9bed";
+  context.beginPath();
+  context.arc(x - 25, floorY - 158, 10, 0, Math.PI * 2);
+  context.arc(x + 29, floorY - 158, 10, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#17202a";
+  context.beginPath();
+  context.arc(x - 22, floorY - 158, 4, 0, Math.PI * 2);
+  context.arc(x + 32, floorY - 158, 4, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "#19191b";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(x - 46, floorY - 179);
+  context.quadraticCurveTo(x - 28, floorY - 190, x - 10, floorY - 180);
+  context.moveTo(x + 10, floorY - 180);
+  context.quadraticCurveTo(x + 29, floorY - 190, x + 47, floorY - 177);
   context.stroke();
-  context.fillStyle = "#f3d37c";
+
+  context.fillStyle = "#f49b4e";
   context.beginPath();
-  context.arc(x + facing * 28, floorY - 84, 15, 0, Math.PI * 2);
+  context.moveTo(x - 10, floorY - 133);
+  context.lineTo(x + 10, floorY - 133);
+  context.lineTo(x + 29, floorY - 119);
+  context.lineTo(x, floorY - 110);
+  context.lineTo(x - 29, floorY - 119);
+  context.closePath();
   context.fill();
-  context.fillStyle = "#c4446f";
-  context.beginPath();
-  context.arc(x + facing * 28, floorY - 84, 9, 0, Math.PI * 2);
-  context.fill();
+  context.fillStyle = "#d77b3f";
+  context.fillRect(x - 20, floorY - 121, 40, 3);
+  context.restore();
+}
+
+function drawOldHensley(x, floorY, facing, gaitPhase, gaitStrength, scale = 2.5) {
   context.restore();
 }
 
@@ -810,10 +915,11 @@ function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tongu
   context.restore();
 }
 
-function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitStrength = 0) {
+function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitStrength = 0, kickTimer = 0, kickFacing = facing) {
   const stride = Math.sin(gaitPhase) * 5 * gaitStrength;
   const bob = Math.abs(Math.sin(gaitPhase)) * 2.5 * gaitStrength;
   const basketBob = Math.cos(gaitPhase) * 2 * gaitStrength;
+  const kickProgress = kickTimer > 0 ? Math.sin(Math.min(1, 1 - kickTimer / 0.28) * Math.PI) : 0;
   const side = facing >= 0 ? 1 : -1;
   const basketX = x + side * 76 + Math.sin(gaitPhase) * 2 * gaitStrength;
   const basketY = floorY + basketBob;
@@ -941,6 +1047,25 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   context.fillStyle = "#d58b54";
   context.fillRect(basketX - 8, basketY - 39, 3, 3);
   context.fillRect(basketX + 2, basketY - 34, 3, 3);
+
+  if (kickProgress > 0) {
+    const kickSide = kickFacing >= 0 ? 1 : -1;
+    const footX = x + kickSide * (28 + kickProgress * 34);
+    const footY = floorY - 20 - kickProgress * 17;
+    context.strokeStyle = "#e8b8b2";
+    context.lineWidth = 12;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(x + kickSide * 8, floorY - 40);
+    context.lineTo(footX - kickSide * 6, footY + 2);
+    context.stroke();
+    context.fillStyle = "#f2d879";
+    context.beginPath();
+    context.ellipse(footX, footY, 18, 9, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#fff3c0";
+    context.fillRect(footX + kickSide * 8, footY - 2, 5, 3);
+  }
 
   context.restore();
 }
@@ -1073,7 +1198,7 @@ function drawPorch() {
   context.fillRect(584, 160, 76, 80);
   drawText("MRS. BLAIDD", 480, 70, 18, "#fffdf6", "center");
   drawText("FRONT DOOR", 480, 392, 15, "#26392d", "center");
-  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength);
+  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength, player.kickTimer, player.kickFacing);
   drawDialogue("Ring the bell", "A warm light glows beyond the curtains.");
 }
 
@@ -1161,7 +1286,7 @@ function drawKitchen(isFinal = false) {
   context.fillStyle = "#b4b5b6";
   context.fillRect(430, 403, 100, 4);
   drawMrsBlaidd(690, 410, -1);
-  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength);
+  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength, player.kickTimer, player.kickFacing);
   drawDialogue(isFinal ? "Something is wrong" : "A neighbor's kitchen", isFinal ? "The oven hums behind Mrs. Blaidd." : "Mrs. Blaidd has a recipe and a favor to ask.");
 }
 
@@ -1215,8 +1340,26 @@ function drawVillage() {
   context.fillStyle = "#48654a";
   context.fillRect(40, 350, 35, 70);
   drawText(stageIndex < ingredients.length ? "HOME" : "RETURN", 58, 258, 14, "#26392d", "center");
-  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength);
+  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength, player.kickTimer, player.kickFacing);
   drawDialogue("The neighborhood", stageIndex < ingredients.length ? `Next: ${ingredients[stageIndex].neighbor} at ${ingredients[stageIndex].title}.` : "All four ingredients are gathered. Go home.");
+}
+
+function drawWindGust(x, floorY, direction, phase) {
+  context.save();
+  context.globalAlpha = 0.72;
+  context.strokeStyle = "#d8f6ff";
+  context.lineWidth = 5;
+  context.lineCap = "round";
+  for (let ribbon = 0; ribbon < 4; ribbon += 1) {
+    const trail = x - direction * (ribbon * 22 + phase * 34);
+    const y = floorY - 112 + ribbon * 22;
+    context.beginPath();
+    context.moveTo(trail - direction * 34, y + 8);
+    context.quadraticCurveTo(trail, y - 10, trail + direction * 34, y + 2);
+    context.quadraticCurveTo(trail + direction * 58, y + 14, trail + direction * 82, y - 2);
+    context.stroke();
+  }
+  context.restore();
 }
 
 function drawBattle() {
@@ -1257,7 +1400,10 @@ function drawBattle() {
       drawPod(boss.x, boss.y, 1.35, boss.gaitPhase, boss.gaitStrength, boss.tonguePhase, tongueProgress, boss.tongueDirection);
     }
     else if (stageIndex === 1) drawMehl(boss.x, boss.y, boss.facing, boss.gaitPhase, boss.gaitStrength);
-    else if (stageIndex === 2) drawCandyman(boss.x, boss.y, boss.facing, boss.gaitPhase, boss.gaitStrength);
+    else if (stageIndex === 2) {
+      const wingStrength = boss.wingState === "gust" ? 1 : boss.wingState === "windup" ? 0.35 : 0;
+      drawCandy(boss.x, boss.y, boss.facing, boss.gaitPhase, boss.gaitStrength, boss.wingPhase, wingStrength);
+    }
     else if (stageIndex === 3) drawOldHensley(boss.x, boss.y, boss.facing, boss.gaitPhase, boss.gaitStrength);
     else drawPerson(boss.x, boss.y, boss.color, false, -1, 0, boss.gaitPhase, boss.gaitStrength);
     context.fillStyle = "#26392d";
@@ -1266,16 +1412,21 @@ function drawBattle() {
     context.fillRect(378, 31, 204 * (boss.hp / boss.maxHp), 8);
     drawText(`${boss.name}  ${boss.hp}/${boss.maxHp}`, 480, 22, 16, "#fffdf6", "center");
   }
-  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength);
+  if (boss && !finalFight && stageIndex === 2 && boss.wingState === "gust") {
+    drawWindGust(boss.windX, boss.y, boss.windDirection, boss.wingPhase);
+  }
+  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength, player.kickTimer, player.kickFacing);
   if (scene === "bossDialogue") {
     const line = bossDialogue[dialogueIndex];
     drawDialogue(line.speaker, line.text, "Press E to continue");
   } else if (scene === "battle" && !finalFight && stageIndex === 0) {
     drawDialogue("Pod's tongue attack", "Jump or retreat as it lashes, then close in during its recovery.");
   } else if (scene === "battle" && !finalFight && stageIndex === 1) {
-    drawDialogue("Mehl is chasing Flopsy", "You're a little faster. Get behind him, face him, then press Space.");
+    drawDialogue("Mehl is chasing Flopsy", "You're a little faster. Get behind him, face him, then press Space to kick.");
+  } else if (scene === "battle" && !finalFight && stageIndex === 2) {
+    drawDialogue("Candy's wing gust", "Keep moving to outrun the wind, then rush in while Candy recovers.");
   } else {
-    drawDialogue("Face the neighbor", "Move left and right, jump with W or Up, then press Space to swing.");
+    drawDialogue("Face the neighbor", "Move left and right, jump with W or Up, then press Space to kick.");
   }
 }
 
@@ -1358,9 +1509,64 @@ function updatePodTongue(delta) {
   }
 }
 
+function updateCandyWings(delta) {
+  const distance = player.x - boss.x;
+  boss.wingPhase += delta * 18;
+
+  if (boss.wingState === "idle") {
+    if (Math.abs(distance) > 170) {
+      boss.facing = Math.sign(distance);
+      boss.x += boss.facing * 68 * delta;
+      boss.gaitPhase += delta * 8;
+      boss.gaitStrength = Math.min(1, boss.gaitStrength + delta * 6);
+      return;
+    }
+    boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
+    boss.wingTimer -= delta;
+    if (boss.wingTimer <= 0) {
+      boss.wingState = "windup";
+      boss.wingTimer = 0.58;
+      boss.windDirection = Math.sign(distance) || -1;
+      boss.windHit = false;
+      setMessage("Candy spreads her wings! Get moving before the gust!");
+    }
+    return;
+  }
+
+  boss.wingTimer -= delta;
+  if (boss.wingState === "windup" && boss.wingTimer <= 0) {
+    boss.wingState = "gust";
+    boss.wingTimer = 3.1;
+    boss.windX = boss.x + boss.windDirection * 72;
+    setMessage("The gust is coming! Keep moving to outrun it, then close in!");
+  } else if (boss.wingState === "gust") {
+    const gustSpeed = 180;
+    boss.windX += boss.windDirection * gustSpeed * delta;
+    const gustIsNear = Math.abs(player.x - boss.windX) < 44;
+    const isMoving = keys.has("a") || keys.has("d") || keys.has("arrowleft") || keys.has("arrowright");
+    if (!boss.windHit && gustIsNear && !isMoving && player.jumpHeight < 26) {
+      boss.windHit = true;
+      takeDamage();
+      if (scene !== "battle" || !boss) return;
+    }
+    const gustLeftArena = boss.windDirection < 0 ? boss.windX < 0 : boss.windX > 960;
+    if (boss.wingTimer <= 0 || gustLeftArena) {
+      boss.wingState = "recovery";
+      boss.wingTimer = 1.65;
+      setMessage("Candy's wings are tired! Get close and strike now!");
+    }
+  } else if (boss.wingState === "recovery" && boss.wingTimer <= 0) {
+    boss.wingState = "idle";
+    boss.wingTimer = 1.05;
+  }
+}
+
 function update(delta) {
-  const playerSpeed = scene === "battle" && !finalFight && stageIndex === 1 ? 112 : 190;
+  const isMehlFight = scene === "battle" && !finalFight && stageIndex === 1;
+  const isCandyFight = scene === "battle" && !finalFight && stageIndex === 2;
+  const playerSpeed = isMehlFight ? 112 : isCandyFight ? 205 : 190;
   const speed = playerSpeed * delta;
+  player.kickTimer = Math.max(0, (player.kickTimer || 0) - delta);
   let dx = 0;
   if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
   if (keys.has("d") || keys.has("arrowright")) dx += 1;
@@ -1395,6 +1601,8 @@ function update(delta) {
         boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
         if (Math.abs(distance) < 62 && player.jumpHeight < 26) takeDamage();
       }
+    } else if (!finalFight && stageIndex === 2) {
+      updateCandyWings(delta);
     } else {
       const distance = player.x - boss.x;
       if (Math.abs(distance) > 42) {
@@ -1432,7 +1640,7 @@ document.querySelectorAll("[data-control]").forEach((button) => {
   button.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     keys.add(key);
-    if (key === "arrowup" && player.jumpHeight === 0) player.jumpVelocity = 265;
+    if (key === "arrowup" && player.jumpHeight === 0) player.jumpVelocity = 340;
     button.setPointerCapture(event.pointerId);
   });
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {

@@ -10,7 +10,7 @@ Open `index.html` in a browser. The game has no build step or external dependenc
 - Walk to Mrs. Blaidd's front door and press `E`.
 - Talk to Mrs. Blaidd in the kitchen to start the ingredient hunt.
 - Visit each marked neighbor in order and press `E` to talk. Press it again to advance the conversation and begin the encounter.
-- Move close to a neighbor and press `Space` to swing. Keep away from their attacks. Against Mehl, stay just ahead of his chase, get behind him, and face him before swinging.
+- Move close to a neighbor and press `Space` to kick. Keep away from their attacks. Against Mehl, stay just ahead of his chase, get behind him, and face him before kicking. Against Candy, keep moving to outrun her wing gust, then rush in while she recovers.
 - Gather flour, butter, sugar, and eggs, then return to the kitchen.
 - Use `A`/`D` or the left/right arrow keys to move, and `W` or the up arrow to jump. Touch controls are available on small screens.
 
