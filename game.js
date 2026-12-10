@@ -284,15 +284,15 @@ function drawText(text, x, y, size = 20, color = "#26392d", align = "left") {
   context.fillText(text, x, y);
 }
 
-function drawPerson(x, floorY, shirt, isPlayer = false, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitStrength = 0) {
+function drawPerson(x, floorY, shirt, isPlayer = false, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitStrength = 0, scale = 1.35) {
   const stride = Math.sin(gaitPhase) * 3 * gaitStrength;
   const bob = Math.abs(Math.sin(gaitPhase)) * 1.5 * gaitStrength;
   const y = floorY - jumpHeight - bob;
   context.save();
   context.fillStyle = "rgb(38 57 45 / 35%)";
-  context.fillRect(x - 17, floorY - 2, 34, 5);
+  context.fillRect(x - 17 * scale, floorY - 2, 34 * scale, 5);
   context.translate(x, floorY);
-  context.scale(1.35, 1.35);
+  context.scale(scale, scale);
   context.translate(-x, -floorY);
   context.fillStyle = isPlayer ? "#e3c18b" : "#e4c9a5";
   context.fillRect(x - 8, y - 52, 18, 19);
@@ -581,11 +581,11 @@ function drawMehl(x, floorY, facing = -1, gaitPhase = 0, gaitStrength = 0) {
   context.restore();
 }
 
-function drawCandyman(x, floorY, facing, gaitPhase, gaitStrength) {
-  drawPerson(x, floorY, "#b74b73", false, facing, 0, gaitPhase, gaitStrength);
+function drawCandyman(x, floorY, facing, gaitPhase, gaitStrength, scale = 2.3) {
+  drawPerson(x, floorY, "#b74b73", false, facing, 0, gaitPhase, gaitStrength, scale);
   context.save();
   context.translate(x, floorY);
-  context.scale(1.35, 1.35);
+  context.scale(scale, scale);
   context.translate(-x, -floorY);
   context.fillStyle = "#f6eadb";
   context.fillRect(x - 15, floorY - 91, 30, 28);
@@ -614,11 +614,11 @@ function drawCandyman(x, floorY, facing, gaitPhase, gaitStrength) {
   context.restore();
 }
 
-function drawOldHensley(x, floorY, facing, gaitPhase, gaitStrength) {
-  drawPerson(x, floorY, "#66764f", false, facing, 0, gaitPhase, gaitStrength);
+function drawOldHensley(x, floorY, facing, gaitPhase, gaitStrength, scale = 2.5) {
+  drawPerson(x, floorY, "#66764f", false, facing, 0, gaitPhase, gaitStrength, scale);
   context.save();
   context.translate(x, floorY);
-  context.scale(1.35, 1.35);
+  context.scale(scale, scale);
   context.translate(-x, -floorY);
   context.fillStyle = "#c5a45f";
   context.fillRect(x - 19, floorY - 68, 38, 6);
