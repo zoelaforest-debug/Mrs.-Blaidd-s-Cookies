@@ -42,7 +42,7 @@ const ingredients = [
 ];
 
 const villageWorldWidth = 2200;
-const villageHouseCenters = [350, 850, 1350, 1850];
+const villageHouseCenters = [500, 850, 1350, 1850];
 const mrsHousePalette = {
   wall: "#f2e7ca", roof: "#633039", roofEdge: "#3f2025", trim: "#815b44",
   door: "#5c3b2b", glass: "#97dce9", shrub: "#28582f", flower: "#e34ca9", chimney: "#a1341c"
