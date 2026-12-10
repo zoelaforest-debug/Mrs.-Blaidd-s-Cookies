@@ -3,7 +3,7 @@
 
 ## Play the prototype
 
-Play as Flopsy, a pink bunny in an orange flowered dress who carries a basket of bread.
+Play as Flopsy, a simplified pink bunny with blue eyes, an orange dress, and yellow shoes.
 
 Open `index.html` in a browser. The game has no build step or external dependencies.
 

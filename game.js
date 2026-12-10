@@ -526,12 +526,12 @@ function drawMehl(x, floorY, facing = -1, gaitPhase = 0, gaitStrength = 0) {
   context.fillStyle = "#252226";
   context.fillRect(x - 28 + stride, floorY - 40, 17, 40);
   context.fillRect(x + 11 - stride, floorY - 40, 17, 40);
-  context.fillStyle = "#45406f";
+  context.fillStyle = "#2c5eaa";
   context.beginPath();
   context.ellipse(x - 18 + stride, floorY - 36, 15, 27, -0.08, 0, Math.PI * 2);
   context.ellipse(x + 18 - stride, floorY - 36, 15, 27, 0.08, 0, Math.PI * 2);
   context.fill();
-  context.fillStyle = "#51447d";
+  context.fillStyle = "#3b79c5";
   context.fillRect(x - 31 + stride, floorY - 59, 24, 7);
   context.fillRect(x + 7 - stride, floorY - 59, 24, 7);
 
@@ -816,12 +816,6 @@ function drawRoe(x, floorY, facing = -1, gaitPhase = 0, gaitStrength = 0, attack
   context.strokeStyle = "#7d1727";
   context.lineWidth = 4;
   context.stroke();
-  context.fillStyle = "#0a2856";
-  [[-31, -190, 11], [-8, -199, 10], [17, -188, 9], [-43, -156, 8], [39, -154, 8]].forEach(([spotX, spotY, radius]) => {
-    context.beginPath();
-    context.arc(x + spotX, floorY + spotY, radius, 0, Math.PI * 2);
-    context.fill();
-  });
   context.fillStyle = "#fff0ad";
   context.beginPath();
   context.ellipse(x - 22, floorY - 159, 21, 14, -0.15, 0, Math.PI * 2);
@@ -854,11 +848,27 @@ function drawRoe(x, floorY, facing = -1, gaitPhase = 0, gaitStrength = 0, attack
   context.lineTo(x + 16, floorY - 129);
   context.lineTo(x + 28, floorY - 123);
   context.stroke();
+  context.strokeStyle = "#7d1727";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(x + 28, floorY - 129);
+  context.lineTo(x + 45, floorY - 135);
+  context.moveTo(x + 28, floorY - 126);
+  context.lineTo(x + 46, floorY - 125);
+  context.moveTo(x + 28, floorY - 123);
+  context.lineTo(x + 43, floorY - 115);
+  context.moveTo(x - 25, floorY - 129);
+  context.lineTo(x - 42, floorY - 135);
+  context.moveTo(x - 25, floorY - 126);
+  context.lineTo(x - 44, floorY - 125);
+  context.moveTo(x - 25, floorY - 123);
+  context.lineTo(x - 40, floorY - 115);
+  context.stroke();
 
   context.fillStyle = "#d92f3b";
   context.fillRect(x - 47, floorY - 110, 14, 49);
   context.fillRect(x + 33, floorY - 110, 14, 49);
-  context.fillStyle = "#0a2856";
+  context.fillStyle = "#b72734";
   context.fillRect(x - 48, floorY - 91, 16, 8);
   context.fillRect(x + 32, floorY - 92, 16, 8);
 
@@ -1062,7 +1072,7 @@ function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tongu
   context.lineTo(x + 96, floorY - 63 - stride);
   context.stroke();
 
-  context.fillStyle = "#f4ff91";
+  context.fillStyle = "#ffd83d";
   context.beginPath();
   context.moveTo(x - 31, floorY - 99);
   context.lineTo(x + 31, floorY - 99);
@@ -1070,7 +1080,7 @@ function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tongu
   context.lineTo(x - 54, floorY - 25);
   context.closePath();
   context.fill();
-  context.fillStyle = "#e4f875";
+  context.fillStyle = "#e9b92f";
   context.fillRect(x - 25, floorY - 95, 50, 7);
   context.fillRect(x - 48, floorY - 31, 96, 5);
 
@@ -1169,11 +1179,8 @@ function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tongu
 function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitStrength = 0, kickTimer = 0, kickFacing = facing) {
   const stride = Math.sin(gaitPhase) * 5 * gaitStrength;
   const bob = Math.abs(Math.sin(gaitPhase)) * 2.5 * gaitStrength;
-  const basketBob = Math.cos(gaitPhase) * 2 * gaitStrength;
   const kickProgress = kickTimer > 0 ? Math.sin(Math.min(1, 1 - kickTimer / 0.28) * Math.PI) : 0;
   const side = facing >= 0 ? 1 : -1;
-  const basketX = x + side * 76 + Math.sin(gaitPhase) * 2 * gaitStrength;
-  const basketY = floorY + basketBob;
 
   context.save();
   context.fillStyle = "rgb(38 57 45 / 30%)";
@@ -1183,15 +1190,15 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   context.translate(-x, -floorY);
 
   context.lineCap = "round";
-  context.lineWidth = 14;
+  context.lineWidth = 10;
   context.strokeStyle = "#e8b8b2";
   context.beginPath();
   context.moveTo(x + side * 20, floorY - 82);
-  context.lineTo(x + side * 52, basketY - 48);
+  context.lineTo(x + side * (32 + Math.sin(gaitPhase) * 3 * gaitStrength), floorY - 55);
   context.stroke();
   context.fillStyle = "#e8b8b2";
   context.beginPath();
-  context.arc(x + side * 53, basketY - 47, 10, 0, Math.PI * 2);
+  context.arc(x + side * (32 + Math.sin(gaitPhase) * 3 * gaitStrength), floorY - 54, 7, 0, Math.PI * 2);
   context.fill();
 
   context.fillStyle = "#e8b8b2";
@@ -1206,7 +1213,7 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   context.fillRect(x - 33 + stride, floorY - 3, 5, 3);
   context.fillRect(x + 10 - stride, floorY - 3, 5, 3);
 
-  context.fillStyle = "#ffca88";
+  context.fillStyle = "#f58b2a";
   context.beginPath();
   context.moveTo(x - 23, floorY - 92);
   context.lineTo(x + 21, floorY - 92);
@@ -1214,14 +1221,9 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   context.lineTo(x - 43, floorY - 22);
   context.closePath();
   context.fill();
-  context.fillStyle = "#f5ad6e";
+  context.fillStyle = "#d96f20";
   context.fillRect(x - 29, floorY - 31, 65, 5);
   context.fillRect(x - 19, floorY - 84, 38, 7);
-  context.fillStyle = "#fff5d5";
-  context.fillRect(x - 5, floorY - 78, 10, 20);
-  context.fillRect(x - 10, floorY - 73, 20, 10);
-  context.fillStyle = "#f2d879";
-  context.fillRect(x - 2, floorY - 70, 4, 4);
 
   context.fillStyle = "#e8b8b2";
   context.beginPath();
@@ -1251,7 +1253,7 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   context.ellipse(x - 17, floorY - 98, 11, 16, 0, 0, Math.PI * 2);
   context.ellipse(x + 17, floorY - 98, 11, 16, 0, 0, Math.PI * 2);
   context.fill();
-  context.fillStyle = "#83c2c7";
+  context.fillStyle = "#3699f3";
   context.beginPath();
   context.ellipse(x - 15, floorY - 97, 4, 9, 0, 0, Math.PI * 2);
   context.ellipse(x + 19, floorY - 97, 4, 9, 0, 0, Math.PI * 2);
@@ -1272,35 +1274,6 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   context.moveTo(x, floorY - 72);
   context.lineTo(x + 7, floorY - 69);
   context.stroke();
-
-  context.strokeStyle = "#8e7753";
-  context.lineWidth = 5;
-  context.beginPath();
-  context.arc(basketX, basketY - 37, 25, Math.PI, 0);
-  context.stroke();
-  context.fillStyle = "#9b815b";
-  context.beginPath();
-  context.moveTo(basketX - 25, basketY - 37);
-  context.lineTo(basketX - 20, basketY - 8);
-  context.lineTo(basketX + 20, basketY - 8);
-  context.lineTo(basketX + 25, basketY - 37);
-  context.closePath();
-  context.fill();
-  context.strokeStyle = "#6e5940";
-  context.lineWidth = 3;
-  for (let stripe = -14; stripe <= 14; stripe += 9) {
-    context.beginPath();
-    context.moveTo(basketX + stripe, basketY - 35);
-    context.lineTo(basketX + stripe * 0.7, basketY - 10);
-    context.stroke();
-  }
-  context.fillStyle = "#a64732";
-  context.beginPath();
-  context.ellipse(basketX, basketY - 35, 18, 8, -0.3, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "#d58b54";
-  context.fillRect(basketX - 8, basketY - 39, 3, 3);
-  context.fillRect(basketX + 2, basketY - 34, 3, 3);
 
   if (kickProgress > 0) {
     const kickSide = kickFacing >= 0 ? 1 : -1;
