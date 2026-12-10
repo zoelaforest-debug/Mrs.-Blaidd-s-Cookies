@@ -491,17 +491,11 @@ function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false, ga
   }
 
   context.fillStyle = "#e9dfc6";
-  context.fillRect(x - 24, floorY - 125, 10, 12);
-  context.fillRect(x - 13, floorY - 132, 11, 12);
-  context.fillRect(x - 2, floorY - 135, 12, 13);
-  context.fillRect(x + 9, floorY - 131, 12, 13);
-  context.fillRect(x + 17, floorY - 122, 11, 13);
-  context.fillRect(x - 25, floorY - 112, 9, 10);
-  context.fillRect(x + 18, floorY - 112, 10, 10);
-  context.fillStyle = "#f8f0da";
-  context.fillRect(x - 11, floorY - 131, 4, 4);
-  context.fillRect(x + 2, floorY - 134, 4, 4);
-  context.fillRect(x + 14, floorY - 129, 4, 4);
+  context.beginPath();
+  context.ellipse(x - 15, floorY - 120, 12, 11, 0, 0, Math.PI * 2);
+  context.ellipse(x, floorY - 129, 14, 12, 0, 0, Math.PI * 2);
+  context.ellipse(x + 15, floorY - 120, 12, 11, 0, 0, Math.PI * 2);
+  context.fill();
 
   context.fillStyle = "#693d42";
   context.fillRect(x - 27, floorY - 72, 7, 28);
@@ -656,14 +650,6 @@ function drawCandy(x, floorY, facing = -1, gaitPhase = 0, gaitStrength = 0, wing
     context.fill();
     context.strokeStyle = "#d8ceb0";
     context.lineWidth = 2.5;
-    context.stroke();
-    context.strokeStyle = "#e8e1c0";
-    context.lineWidth = 3;
-    context.beginPath();
-    context.moveTo(side * 20, 12);
-    context.quadraticCurveTo(side * 58, -4, side * 92, 24);
-    context.moveTo(side * 40, 10);
-    context.lineTo(side * 75, 30);
     context.stroke();
     context.restore();
   };
@@ -1033,18 +1019,6 @@ function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tongu
   context.ellipse(x - 23 + stride, floorY - 5, 15, 7, -0.15, 0, Math.PI * 2);
   context.ellipse(x + 23 - stride, floorY - 5, 15, 7, 0.15, 0, Math.PI * 2);
   context.fill();
-  context.strokeStyle = "#71e58b";
-  context.lineWidth = 4;
-  context.beginPath();
-  context.moveTo(x - 28 + stride, floorY - 5);
-  context.lineTo(x - 37 + stride, floorY - 1);
-  context.moveTo(x - 22 + stride, floorY - 4);
-  context.lineTo(x - 27 + stride, floorY + 2);
-  context.moveTo(x + 28 - stride, floorY - 5);
-  context.lineTo(x + 37 - stride, floorY - 1);
-  context.moveTo(x + 22 - stride, floorY - 4);
-  context.lineTo(x + 27 - stride, floorY + 2);
-  context.stroke();
 
   context.strokeStyle = "#64d982";
   context.lineWidth = 13;
@@ -1082,7 +1056,6 @@ function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tongu
   context.fill();
   context.fillStyle = "#e9b92f";
   context.fillRect(x - 25, floorY - 95, 50, 7);
-  context.fillRect(x - 48, floorY - 31, 96, 5);
 
   context.fillStyle = "#70e58b";
   context.beginPath();
@@ -1125,17 +1098,11 @@ function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tongu
   context.lineTo(x + 44, floorY - 185);
   context.stroke();
 
-  context.fillStyle = "#56c975";
-  [[-17, -122], [-7, -131], [7, -126], [18, -115], [1, -113]].forEach(([offsetX, offsetY]) => {
-    context.fillRect(x + offsetX, floorY + offsetY, 5, 5);
-  });
   context.strokeStyle = "#243b2c";
-  context.lineWidth = 2;
+  context.lineWidth = 3;
   context.beginPath();
-  context.moveTo(x - 28, floorY - 111);
-  context.quadraticCurveTo(x - 17, floorY - 122, x - 7, floorY - 111);
-  context.quadraticCurveTo(x + 5, floorY - 99, x + 17, floorY - 111);
-  context.quadraticCurveTo(x + 27, floorY - 120, x + 34, floorY - 108);
+  context.moveTo(x - 27, floorY - 108);
+  context.quadraticCurveTo(x, floorY - 93, x + 28, floorY - 108);
   context.stroke();
   if (tonguePhase !== "idle") {
     const tongueLength = tonguePhase === "windup" ? 14 : 156 * tongueProgress;
@@ -1162,17 +1129,6 @@ function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tongu
     context.fill();
   }
 
-  context.fillStyle = "#d12574";
-  for (let petal = 0; petal < 5; petal += 1) {
-    const angle = (petal / 5) * Math.PI * 2;
-    context.beginPath();
-    context.arc(x - 43 + Math.cos(angle) * 7, floorY - 118 + Math.sin(angle) * 7, 5, 0, Math.PI * 2);
-    context.fill();
-  }
-  context.fillStyle = "#f4d45c";
-  context.beginPath();
-  context.arc(x - 43, floorY - 118, 4, 0, Math.PI * 2);
-  context.fill();
   context.restore();
 }
 
