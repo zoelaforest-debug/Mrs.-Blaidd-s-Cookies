@@ -292,10 +292,10 @@ function drawPerson(x, floorY, shirt, isPlayer = false, facing = 1, jumpHeight =
   context.restore();
 }
 
-function drawMrsBlaidd(x, floorY, facing = -1) {
+function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false) {
   context.save();
   context.translate(x, floorY);
-  context.scale(1.12, 1.12);
+  context.scale(scale, scale);
   context.translate(-x, -floorY);
   context.fillStyle = "rgb(38 57 45 / 35%)";
   context.fillRect(x - 38, floorY - 2, 76, 6);
@@ -340,12 +340,31 @@ function drawMrsBlaidd(x, floorY, facing = -1) {
   context.fillRect(x - 22, floorY - 113, 44, 18);
   context.fillStyle = "#38383a";
   context.fillRect(x - 13, floorY - 116, 28, 27);
-  context.fillRect(x + facing * 10, floorY - 108, 12, 11);
-  context.fillStyle = "#e8dcc0";
-  context.fillRect(x + facing * 15, floorY - 104, 7, 5);
-  context.fillStyle = "#17181a";
-  context.fillRect(x + facing * 8, floorY - 110, 4, 4);
-  context.fillRect(x + facing * 18, floorY - 99, 3, 2);
+  if (frontal) {
+    context.fillRect(x - 20, floorY - 112, 40, 24);
+    context.fillStyle = "#f0e9df";
+    context.fillRect(x - 14, floorY - 109, 10, 7);
+    context.fillRect(x + 4, floorY - 109, 10, 7);
+    context.fillStyle = "#17181a";
+    context.fillRect(x - 10, floorY - 108, 4, 5);
+    context.fillRect(x + 6, floorY - 108, 4, 5);
+    context.fillStyle = "#201d1e";
+    context.fillRect(x - 16, floorY - 114, 13, 4);
+    context.fillRect(x + 3, floorY - 114, 13, 4);
+    context.fillStyle = "#555457";
+    context.fillRect(x - 7, floorY - 98, 14, 8);
+    context.fillStyle = "#17181a";
+    context.fillRect(x - 4, floorY - 96, 3, 2);
+    context.fillRect(x + 2, floorY - 96, 3, 2);
+    context.fillRect(x - 2, floorY - 87, 4, 6);
+  } else {
+    context.fillRect(x + facing * 10, floorY - 108, 12, 11);
+    context.fillStyle = "#e8dcc0";
+    context.fillRect(x + facing * 15, floorY - 104, 7, 5);
+    context.fillStyle = "#17181a";
+    context.fillRect(x + facing * 8, floorY - 110, 4, 4);
+    context.fillRect(x + facing * 18, floorY - 99, 3, 2);
+  }
 
   context.fillStyle = "#e9dfc6";
   context.fillRect(x - 24, floorY - 125, 10, 12);
@@ -674,7 +693,7 @@ function drawBattle() {
     drawText(ingredients[stageIndex].title.toUpperCase(), 480, 94, 18, "#26392d", "center");
   }
   if (boss) {
-    if (finalFight) drawMrsBlaidd(boss.x, boss.y, -1);
+    if (finalFight) drawMrsBlaidd(boss.x, boss.y, 0, 1.65, true);
     else drawPerson(boss.x, boss.y, boss.color, false, -1);
     context.fillStyle = "#26392d";
     context.fillRect(375, 28, 210, 14);
