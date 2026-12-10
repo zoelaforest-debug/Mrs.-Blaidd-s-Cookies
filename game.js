@@ -142,7 +142,7 @@ function interact() {
       }
       return;
     }
-    if (player.x < 130) {
+    if (player.x < 240) {
       scene = "kitchenFinal";
       player = { x: 210, y: 410, facing: 1, jumpHeight: 0, jumpVelocity: 0 };
       setMessage("You return with the ingredients. Mrs. Blaidd has been waiting.");
@@ -1180,6 +1180,7 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   const stride = Math.sin(gaitPhase) * 5 * gaitStrength;
   const bob = Math.abs(Math.sin(gaitPhase)) * 2.5 * gaitStrength;
   const kickProgress = kickTimer > 0 ? Math.sin(Math.min(1, 1 - kickTimer / 0.28) * Math.PI) : 0;
+  const kickSide = kickFacing >= 0 ? 1 : -1;
   const side = facing >= 0 ? 1 : -1;
 
   context.save();
@@ -1202,16 +1203,27 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   context.fill();
 
   context.fillStyle = "#e8b8b2";
-  context.fillRect(x - 20 + stride, floorY - 25, 13, 25);
-  context.fillRect(x + 7 - stride, floorY - 25, 13, 25);
-  context.fillStyle = "#f2d879";
-  context.beginPath();
-  context.ellipse(x - 22 + stride, floorY - 1, 18, 9, -0.15, 0, Math.PI * 2);
-  context.ellipse(x + 21 - stride, floorY - 1, 18, 9, 0.15, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "#fff3c0";
-  context.fillRect(x - 33 + stride, floorY - 3, 5, 3);
-  context.fillRect(x + 10 - stride, floorY - 3, 5, 3);
+  if (kickProgress > 0) {
+    const supportX = kickSide > 0 ? x - 13 + stride : x + 13 - stride;
+    context.fillRect(supportX - 6, floorY - 25, 13, 25);
+    context.fillStyle = "#f2d879";
+    context.beginPath();
+    context.ellipse(supportX, floorY - 1, 18, 9, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#fff3c0";
+    context.fillRect(supportX - 3, floorY - 3, 5, 3);
+  } else {
+    context.fillRect(x - 20 + stride, floorY - 25, 13, 25);
+    context.fillRect(x + 7 - stride, floorY - 25, 13, 25);
+    context.fillStyle = "#f2d879";
+    context.beginPath();
+    context.ellipse(x - 22 + stride, floorY - 1, 18, 9, -0.15, 0, Math.PI * 2);
+    context.ellipse(x + 21 - stride, floorY - 1, 18, 9, 0.15, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#fff3c0";
+    context.fillRect(x - 33 + stride, floorY - 3, 5, 3);
+    context.fillRect(x + 10 - stride, floorY - 3, 5, 3);
+  }
 
   context.fillStyle = "#f58b2a";
   context.beginPath();
@@ -1276,7 +1288,6 @@ function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitSt
   context.stroke();
 
   if (kickProgress > 0) {
-    const kickSide = kickFacing >= 0 ? 1 : -1;
     const footX = x + kickSide * (28 + kickProgress * 34);
     const footY = floorY - 20 - kickProgress * 17;
     context.strokeStyle = "#e8b8b2";
@@ -1518,7 +1529,7 @@ function drawKitchen(isFinal = false) {
 }
 
 function drawVillageHouse(centerX, label, palette, cleared = false, isHome = false) {
-  const scale = isHome ? 0.55 : 1;
+  const scale = 1;
   const left = centerX - 145;
   context.save();
   context.translate(centerX, 420);
@@ -1561,6 +1572,15 @@ function drawVillageHouse(centerX, label, palette, cleared = false, isHome = fal
 
   context.fillStyle = cleared ? (palette.clearedWall || palette.wall) : palette.wall;
   context.fillRect(left, 231, 290, 189);
+  context.beginPath();
+  context.moveTo(left + 7, 231);
+  context.lineTo(centerX, 155);
+  context.lineTo(left + 283, 231);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = palette.trim;
+  context.lineWidth = 5;
+  context.stroke();
   context.fillStyle = "rgb(255 255 255 / 24%)";
   for (let plank = 0; plank < 5; plank += 1) {
     context.fillRect(left + 12, 248 + plank * 31, 266, 3);
@@ -1654,7 +1674,7 @@ function drawVillage() {
     context.fillRect(flowerX, flowerY + 5, 5, 5);
   }
 
-  drawVillageHouse(120, "MRS. BLAIDD'S HOUSE", mrsHousePalette, false, true);
+  drawVillageHouse(170, "MRS. BLAIDD'S HOUSE", mrsHousePalette, false, true);
   villageHouseCenters.forEach((centerX, index) => {
     const definition = ingredients[index];
     drawVillageHouse(centerX, index < stageIndex ? `${definition.item} FOUND` : definition.title, neighborHousePalettes[index], index < stageIndex);
