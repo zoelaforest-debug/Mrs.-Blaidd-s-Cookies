@@ -1720,21 +1720,103 @@ function drawWindGust(x, floorY, direction, phase) {
 }
 
 function drawBattle() {
-  context.fillStyle = finalFight ? "#59473b" : "#807b5b";
+  const roomPalettes = [
+    { wall: "#e4d7b6", floor: "#876744", trim: "#b08a54", panel: "#c7a978", detail: "#785638" },
+    { wall: "#e5ebdf", floor: "#6f7558", trim: "#c4bd95", panel: "#cbd6c1", detail: "#858b68" },
+    { wall: "#d8eeee", floor: "#718477", trim: "#e5bad0", panel: "#bddcd9", detail: "#b27694" },
+    { wall: "#e7e9d8", floor: "#79694d", trim: "#c0ad7b", panel: "#ced3b5", detail: "#917c58" }
+  ];
+  const room = finalFight
+    ? { wall: "#59473b", floor: "#714537", trim: "#d18b50", panel: "#9e533d", detail: "#b96b46" }
+    : roomPalettes[stageIndex];
+  context.fillStyle = room.wall;
   context.fillRect(0, 0, 960, 540);
-  context.fillStyle = finalFight ? "#714537" : "#69805b";
+  context.fillStyle = room.floor;
   context.fillRect(0, 340, 960, 200);
-  context.fillStyle = finalFight ? "#9e533d" : "#ad9870";
+  context.fillStyle = room.panel;
   context.fillRect(0, 115, 960, 225);
-  context.strokeStyle = finalFight ? "#d18b50" : "#e1d3a6";
+  context.strokeStyle = room.trim;
   context.lineWidth = 8;
   context.strokeRect(16, 120, 928, 215);
-  context.fillStyle = finalFight ? "#b96b46" : "#c1aa7d";
-  for (let row = 0; row < 5; row += 1) {
-    for (let column = 0; column < 16; column += 1) {
-      const offset = row % 2 === 0 ? 0 : 20;
-      context.fillRect(28 + column * 58 + offset, 140 + row * 34, 24, 5);
-      context.fillRect(44 + column * 58 + offset, 152 + row * 34, 5, 13);
+  context.fillStyle = room.trim;
+  context.fillRect(0, 326, 960, 12);
+  context.fillStyle = room.detail;
+  for (let panel = 0; panel < 10; panel += 1) {
+    const panelX = 28 + panel * 92;
+    context.fillRect(panelX, 145, 68, 5);
+    context.fillRect(panelX, 298, 68, 5);
+    context.fillRect(panelX + 6, 156, 4, 128);
+  }
+  context.fillStyle = room.trim;
+  for (let board = 0; board < 8; board += 1) {
+    context.fillRect(0, 368 + board * 22, 960, 3);
+  }
+
+  if (!finalFight && stageIndex === 0) {
+    context.strokeStyle = room.detail;
+    context.lineWidth = 10;
+    context.beginPath();
+    context.arc(122, 240, 56, 0, Math.PI * 2);
+    context.stroke();
+    context.lineWidth = 7;
+    for (let spoke = 0; spoke < 8; spoke += 1) {
+      const angle = (spoke / 8) * Math.PI * 2;
+      context.beginPath();
+      context.moveTo(122, 240);
+      context.lineTo(122 + Math.cos(angle) * 50, 240 + Math.sin(angle) * 50);
+      context.stroke();
+    }
+    context.fillStyle = "#f2e7ca";
+    context.beginPath();
+    context.ellipse(822, 303, 52, 29, 0, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.ellipse(882, 303, 52, 29, 0, 0, Math.PI * 2);
+    context.fill();
+  } else if (!finalFight && stageIndex === 1) {
+    context.fillStyle = room.detail;
+    context.fillRect(42, 226, 190, 8);
+    context.fillRect(42, 314, 190, 8);
+    for (let bottle = 0; bottle < 5; bottle += 1) {
+      context.fillStyle = bottle % 2 === 0 ? "#f4e8bf" : "#c2d5bf";
+      context.fillRect(58 + bottle * 34, 263, 22, 50);
+      context.fillStyle = "#b48e58";
+      context.fillRect(64 + bottle * 34, 251, 10, 12);
+    }
+    context.fillStyle = room.trim;
+    context.fillRect(790, 267, 100, 10);
+    context.fillRect(806, 277, 11, 61);
+    context.fillRect(862, 277, 11, 61);
+  } else if (!finalFight && stageIndex === 2) {
+    context.fillStyle = room.detail;
+    context.fillRect(43, 216, 225, 10);
+    context.fillRect(692, 216, 225, 10);
+    for (let jar = 0; jar < 5; jar += 1) {
+      context.fillStyle = ["#f0a3c6", "#e9d777", "#8dd3df", "#d1a5e1", "#f2c47e"][jar];
+      context.fillRect(58 + jar * 40, 168, 24, 44);
+      context.fillRect(705 + jar * 40, 168, 24, 44);
+      context.fillStyle = "#fff4dd";
+      context.fillRect(62 + jar * 40, 164, 16, 6);
+      context.fillRect(709 + jar * 40, 164, 16, 6);
+    }
+  } else if (!finalFight && stageIndex === 3) {
+    context.strokeStyle = room.detail;
+    context.lineWidth = 9;
+    for (let perch = 0; perch < 3; perch += 1) {
+      const perchY = 171 + perch * 61;
+      context.beginPath();
+      context.moveTo(36, perchY);
+      context.lineTo(284, perchY + 13);
+      context.moveTo(676, perchY + 13);
+      context.lineTo(924, perchY);
+      context.stroke();
+    }
+    context.fillStyle = "#f3edda";
+    for (let egg = 0; egg < 4; egg += 1) {
+      context.beginPath();
+      context.ellipse(108 + egg * 25, 303, 9, 14, -0.15, 0, Math.PI * 2);
+      context.ellipse(748 + egg * 25, 303, 9, 14, 0.15, 0, Math.PI * 2);
+      context.fill();
     }
   }
   if (finalFight) {
