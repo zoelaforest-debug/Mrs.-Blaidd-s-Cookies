@@ -8,11 +8,11 @@ const ingredientElements = [...document.querySelectorAll("[data-ingredient]")];
 
 const ingredients = [
   {
-    item: "Flour", neighbor: "Mr. Crumb", title: "The Mill", color: "#bc8751", health: 3,
+    item: "Flour", neighbor: "Pod", title: "The Mill", color: "#70e58b", health: 3,
     dialogue: [
-      { speaker: "Mr. Crumb", text: "That flour is mine. You won't leave with it." },
+      { speaker: "Pod", text: "That flour is mine. You won't leave with it." },
       { speaker: "Flopsy", text: "Mrs. Blaidd only needs enough for one batch." },
-      { speaker: "Mr. Crumb", text: "Then try taking it from me." }
+      { speaker: "Pod", text: "Then try taking it from me." }
     ]
   },
   {
@@ -176,7 +176,11 @@ function startBattle(isFinal) {
     title: definition.title,
     color: definition.color,
     gaitPhase: 0,
-    gaitStrength: 0
+    gaitStrength: 0,
+    tonguePhase: "idle",
+    tongueTimer: 1.2,
+    tongueDirection: -1,
+    tongueHit: false
   };
   setMessage(`${bossDialogue[0].speaker}: ${bossDialogue[0].text} Press E to continue.`);
 }
@@ -451,6 +455,167 @@ function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false, ga
   context.fillRect(x + 4, floorY - 72, 4, 4);
   context.fillRect(x + 4, floorY - 60, 4, 4);
   context.fillRect(x + 4, floorY - 48, 4, 4);
+  context.restore();
+}
+
+function drawPod(x, floorY, scale = 1.35, gaitPhase = 0, gaitStrength = 0, tonguePhase = "idle", tongueProgress = 0, tongueDirection = 1) {
+  const stride = Math.sin(gaitPhase) * 5 * gaitStrength;
+  const bob = Math.abs(Math.sin(gaitPhase)) * 2.5 * gaitStrength;
+  context.save();
+  context.fillStyle = "rgb(38 57 45 / 30%)";
+  context.fillRect(x - 58, floorY - 2, 116, 6);
+  context.translate(x, floorY - bob);
+  context.scale(scale, scale);
+  context.translate(-x, -floorY);
+
+  context.strokeStyle = "#64d982";
+  context.lineWidth = 12;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(x - 15, floorY - 30);
+  context.lineTo(x - 21 + stride, floorY - 7);
+  context.moveTo(x + 15, floorY - 30);
+  context.lineTo(x + 21 - stride, floorY - 7);
+  context.stroke();
+  context.fillStyle = "#71e58b";
+  context.beginPath();
+  context.ellipse(x - 23 + stride, floorY - 5, 15, 7, -0.15, 0, Math.PI * 2);
+  context.ellipse(x + 23 - stride, floorY - 5, 15, 7, 0.15, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "#71e58b";
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(x - 28 + stride, floorY - 5);
+  context.lineTo(x - 37 + stride, floorY - 1);
+  context.moveTo(x - 22 + stride, floorY - 4);
+  context.lineTo(x - 27 + stride, floorY + 2);
+  context.moveTo(x + 28 - stride, floorY - 5);
+  context.lineTo(x + 37 - stride, floorY - 1);
+  context.moveTo(x + 22 - stride, floorY - 4);
+  context.lineTo(x + 27 - stride, floorY + 2);
+  context.stroke();
+
+  context.strokeStyle = "#64d982";
+  context.lineWidth = 13;
+  context.beginPath();
+  context.moveTo(x - 30, floorY - 83);
+  context.lineTo(x - 73, floorY - 67 + stride);
+  context.moveTo(x + 30, floorY - 83);
+  context.lineTo(x + 73, floorY - 67 - stride);
+  context.stroke();
+  context.fillStyle = "#71e58b";
+  context.beginPath();
+  context.arc(x - 77, floorY - 66 + stride, 12, 0, Math.PI * 2);
+  context.arc(x + 77, floorY - 66 - stride, 12, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "#64d982";
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(x - 83, floorY - 68 + stride);
+  context.lineTo(x - 94, floorY - 74 + stride);
+  context.moveTo(x - 84, floorY - 64 + stride);
+  context.lineTo(x - 96, floorY - 63 + stride);
+  context.moveTo(x + 83, floorY - 68 - stride);
+  context.lineTo(x + 94, floorY - 74 - stride);
+  context.moveTo(x + 84, floorY - 64 - stride);
+  context.lineTo(x + 96, floorY - 63 - stride);
+  context.stroke();
+
+  context.fillStyle = "#f4ff91";
+  context.beginPath();
+  context.moveTo(x - 31, floorY - 99);
+  context.lineTo(x + 31, floorY - 99);
+  context.lineTo(x + 54, floorY - 25);
+  context.lineTo(x - 54, floorY - 25);
+  context.closePath();
+  context.fill();
+  context.fillStyle = "#e4f875";
+  context.fillRect(x - 25, floorY - 95, 50, 7);
+  context.fillRect(x - 48, floorY - 31, 96, 5);
+
+  context.fillStyle = "#70e58b";
+  context.beginPath();
+  context.ellipse(x, floorY - 119, 56, 49, 0, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.ellipse(x - 31, floorY - 151, 28, 31, -0.15, 0, Math.PI * 2);
+  context.ellipse(x + 31, floorY - 151, 28, 31, 0.15, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#ffffff";
+  context.beginPath();
+  context.ellipse(x - 31, floorY - 153, 20, 23, 0, 0, Math.PI * 2);
+  context.ellipse(x + 31, floorY - 153, 20, 23, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#15181a";
+  context.beginPath();
+  context.arc(x - 27, floorY - 151, 7, 0, Math.PI * 2);
+  context.arc(x + 35, floorY - 151, 7, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#ffffff";
+  context.fillRect(x - 30, floorY - 155, 3, 3);
+  context.fillRect(x + 32, floorY - 155, 3, 3);
+
+  context.strokeStyle = "#17191b";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(x - 49, floorY - 170);
+  context.lineTo(x - 57, floorY - 178);
+  context.moveTo(x - 43, floorY - 175);
+  context.lineTo(x - 44, floorY - 185);
+  context.moveTo(x + 49, floorY - 170);
+  context.lineTo(x + 57, floorY - 178);
+  context.moveTo(x + 43, floorY - 175);
+  context.lineTo(x + 44, floorY - 185);
+  context.stroke();
+
+  context.fillStyle = "#56c975";
+  [[-17, -122], [-7, -131], [7, -126], [18, -115], [1, -113]].forEach(([offsetX, offsetY]) => {
+    context.fillRect(x + offsetX, floorY + offsetY, 5, 5);
+  });
+  context.strokeStyle = "#243b2c";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(x - 28, floorY - 111);
+  context.quadraticCurveTo(x - 17, floorY - 122, x - 7, floorY - 111);
+  context.quadraticCurveTo(x + 5, floorY - 99, x + 17, floorY - 111);
+  context.quadraticCurveTo(x + 27, floorY - 120, x + 34, floorY - 108);
+  context.stroke();
+  if (tonguePhase !== "idle") {
+    const tongueLength = tonguePhase === "windup" ? 14 : 156 * tongueProgress;
+    context.fillStyle = "#29362e";
+    context.beginPath();
+    context.ellipse(x, floorY - 105, 10, 8, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "#ef7f82";
+    context.lineWidth = 14;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(x, floorY - 104);
+    context.lineTo(x + tongueDirection * tongueLength, floorY - 104 - tongueProgress * 12);
+    context.stroke();
+    context.strokeStyle = "#d85e75";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(x + tongueDirection * 12, floorY - 107);
+    context.lineTo(x + tongueDirection * tongueLength, floorY - 104 - tongueProgress * 12);
+    context.stroke();
+    context.fillStyle = "#f59ba0";
+    context.beginPath();
+    context.ellipse(x + tongueDirection * tongueLength, floorY - 104 - tongueProgress * 12, 8, 5, 0, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  context.fillStyle = "#d12574";
+  for (let petal = 0; petal < 5; petal += 1) {
+    const angle = (petal / 5) * Math.PI * 2;
+    context.beginPath();
+    context.arc(x - 43 + Math.cos(angle) * 7, floorY - 118 + Math.sin(angle) * 7, 5, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.fillStyle = "#f4d45c";
+  context.beginPath();
+  context.arc(x - 43, floorY - 118, 4, 0, Math.PI * 2);
+  context.fill();
   context.restore();
 }
 
@@ -894,6 +1059,12 @@ function drawBattle() {
   }
   if (boss) {
     if (finalFight) drawMrsBlaidd(boss.x, boss.y, 0, 1.65, true, boss.gaitPhase, boss.gaitStrength);
+    else if (stageIndex === 0) {
+      let tongueProgress = 0;
+      if (boss.tonguePhase === "strike") tongueProgress = 1 - boss.tongueTimer / 0.34;
+      if (boss.tonguePhase === "retract") tongueProgress = boss.tongueTimer / 0.2;
+      drawPod(boss.x, boss.y, 1.35, boss.gaitPhase, boss.gaitStrength, boss.tonguePhase, tongueProgress, boss.tongueDirection);
+    }
     else drawPerson(boss.x, boss.y, boss.color, false, -1, 0, boss.gaitPhase, boss.gaitStrength);
     context.fillStyle = "#26392d";
     context.fillRect(375, 28, 210, 14);
@@ -905,6 +1076,8 @@ function drawBattle() {
   if (scene === "bossDialogue") {
     const line = bossDialogue[dialogueIndex];
     drawDialogue(line.speaker, line.text, "Press E to continue");
+  } else if (scene === "battle" && !finalFight && stageIndex === 0) {
+    drawDialogue("Pod's tongue attack", "Jump or retreat as it lashes, then close in during its recovery.");
   } else {
     drawDialogue("Face the neighbor", "Move left and right, jump with W or Up, then press Space to swing.");
   }
@@ -942,6 +1115,53 @@ function render() {
   }
 }
 
+function updatePodTongue(delta) {
+  const distance = player.x - boss.x;
+  boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
+
+  if (boss.tonguePhase === "idle") {
+    if (Math.abs(distance) > 160) {
+      boss.x += Math.sign(distance) * 34 * delta;
+      boss.gaitPhase += delta * 9;
+      boss.gaitStrength = Math.min(1, boss.gaitStrength + delta * 7);
+    }
+    if (Math.abs(distance) > 235) return;
+    boss.tongueTimer -= delta;
+    if (boss.tongueTimer <= 0) {
+      boss.tonguePhase = "windup";
+      boss.tongueTimer = 0.52;
+      boss.tongueDirection = Math.sign(distance) || -1;
+      boss.tongueHit = false;
+      setMessage("Pod draws back its tongue! Wait for the lash, then jump or move back!");
+    }
+    return;
+  }
+
+  boss.tongueTimer -= delta;
+  if (boss.tonguePhase === "windup" && boss.tongueTimer <= 0) {
+    boss.tonguePhase = "strike";
+    boss.tongueTimer = 0.34;
+  } else if (boss.tonguePhase === "strike") {
+    const tongueProgress = Math.min(1, 1 - boss.tongueTimer / 0.34);
+    const tongueReach = 210 * tongueProgress;
+    const playerInTonguePath = boss.tongueDirection * distance >= 0
+      && boss.tongueDirection * distance <= tongueReach + 12;
+    if (!boss.tongueHit && playerInTonguePath && player.jumpHeight < 26) {
+      boss.tongueHit = true;
+      takeDamage();
+      if (scene !== "battle" || !boss) return;
+    }
+    if (boss.tongueTimer <= 0) {
+      boss.tonguePhase = "retract";
+      boss.tongueTimer = 0.2;
+    }
+  } else if (boss.tonguePhase === "retract" && boss.tongueTimer <= 0) {
+    boss.tonguePhase = "idle";
+    boss.tongueTimer = 1.25;
+    setMessage("Pod's tongue snaps back! Move in and strike while it recovers.");
+  }
+}
+
 function update(delta) {
   const speed = 190 * delta;
   let dx = 0;
@@ -965,16 +1185,20 @@ function update(delta) {
   }
   if (keys.has("space")) attack();
   if (scene === "battle" && boss) {
-    const distance = player.x - boss.x;
-    if (Math.abs(distance) > 42) {
-      boss.x += Math.sign(distance) * 34 * delta;
-      boss.gaitPhase += delta * 9;
-      boss.gaitStrength = Math.min(1, boss.gaitStrength + delta * 7);
-    } else if (player.jumpHeight > -24) {
-      boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
-      takeDamage();
+    if (!finalFight && stageIndex === 0) {
+      updatePodTongue(delta);
     } else {
-      boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
+      const distance = player.x - boss.x;
+      if (Math.abs(distance) > 42) {
+        boss.x += Math.sign(distance) * 34 * delta;
+        boss.gaitPhase += delta * 9;
+        boss.gaitStrength = Math.min(1, boss.gaitStrength + delta * 7);
+      } else if (player.jumpHeight < 26) {
+        boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
+        takeDamage();
+      } else {
+        boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
+      }
     }
   }
   attackCooldown = Math.max(0, attackCooldown - delta);
