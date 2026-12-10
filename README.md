@@ -3,6 +3,8 @@
 
 ## Play the prototype
 
+Play as Flopsy, a pink bunny in an orange flowered dress who carries a basket of bread.
+
 Open `index.html` in a browser. The game has no build step or external dependencies.
 
 - Walk to Mrs. Blaidd's front door and press `E`.

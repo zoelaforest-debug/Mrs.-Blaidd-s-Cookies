@@ -11,7 +11,7 @@ const ingredients = [
     item: "Flour", neighbor: "Mr. Crumb", title: "The Mill", color: "#bc8751", health: 3,
     dialogue: [
       { speaker: "Mr. Crumb", text: "That flour is mine. You won't leave with it." },
-      { speaker: "You", text: "Mrs. Blaidd only needs enough for one batch." },
+      { speaker: "Flopsy", text: "Mrs. Blaidd only needs enough for one batch." },
       { speaker: "Mr. Crumb", text: "Then try taking it from me." }
     ]
   },
@@ -19,7 +19,7 @@ const ingredients = [
     item: "Butter", neighbor: "Dottie Dairy", title: "The Creamery", color: "#d2ad43", health: 4,
     dialogue: [
       { speaker: "Dottie Dairy", text: "You came all this way for a little butter?" },
-      { speaker: "You", text: "It's the next ingredient on Mrs. Blaidd's list." },
+      { speaker: "Flopsy", text: "It's the next ingredient on Mrs. Blaidd's list." },
       { speaker: "Dottie Dairy", text: "Let's see if you can keep it." }
     ]
   },
@@ -27,7 +27,7 @@ const ingredients = [
     item: "Sugar", neighbor: "The Candyman", title: "The Sweet Shop", color: "#bd6d77", health: 5,
     dialogue: [
       { speaker: "The Candyman", text: "Sugar makes everything sweeter. Almost everything." },
-      { speaker: "You", text: "I just need some for the cookies." },
+      { speaker: "Flopsy", text: "I just need some for the cookies." },
       { speaker: "The Candyman", text: "Then come closer, little taste-tester." }
     ]
   },
@@ -35,7 +35,7 @@ const ingredients = [
     item: "Eggs", neighbor: "Old Hensley", title: "The Henhouse", color: "#79905a", health: 6,
     dialogue: [
       { speaker: "Old Hensley", text: "Those eggs are guarded for a reason." },
-      { speaker: "You", text: "Why? What is Mrs. Blaidd really making?" },
+      { speaker: "Flopsy", text: "Why? What is Mrs. Blaidd really making?" },
       { speaker: "Old Hensley", text: "Ask her yourself, if you make it back." }
     ]
   }
@@ -55,6 +55,8 @@ let dialogueIndex = 0;
 let attackCooldown;
 let damageCooldown;
 let lastTime = 0;
+let walkClock = 0;
+let walkStrength = 0;
 
 function setMessage(text) {
   document.querySelector("#game-status").textContent = text;
@@ -72,7 +74,9 @@ function resetGame() {
   dialogueIndex = 0;
   attackCooldown = 0;
   damageCooldown = 0;
-  setMessage("Walk to the front door and press E.");
+  walkClock = 0;
+  walkStrength = 0;
+  setMessage("Flopsy: Walk to the front door and press E.");
   updateHud();
 }
 
@@ -170,7 +174,9 @@ function startBattle(isFinal) {
     maxHp: definition.health,
     name: definition.neighbor,
     title: definition.title,
-    color: definition.color
+    color: definition.color,
+    gaitPhase: 0,
+    gaitStrength: 0
   };
   setMessage(`${bossDialogue[0].speaker}: ${bossDialogue[0].text} Press E to continue.`);
 }
@@ -256,14 +262,16 @@ function drawText(text, x, y, size = 20, color = "#26392d", align = "left") {
   context.fillText(text, x, y);
 }
 
-function drawPerson(x, floorY, shirt, isPlayer = false, facing = 1, jumpHeight = 0) {
+function drawPerson(x, floorY, shirt, isPlayer = false, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitStrength = 0) {
+  const stride = Math.sin(gaitPhase) * 3 * gaitStrength;
+  const bob = Math.abs(Math.sin(gaitPhase)) * 1.5 * gaitStrength;
+  const y = floorY - jumpHeight - bob;
   context.save();
+  context.fillStyle = "rgb(38 57 45 / 35%)";
+  context.fillRect(x - 17, floorY - 2, 34, 5);
   context.translate(x, floorY);
   context.scale(1.35, 1.35);
   context.translate(-x, -floorY);
-  const y = floorY - jumpHeight;
-  context.fillStyle = "rgb(38 57 45 / 35%)";
-  context.fillRect(x - 17, floorY - 2, 34, 5);
   context.fillStyle = isPlayer ? "#e3c18b" : "#e4c9a5";
   context.fillRect(x - 8, y - 52, 18, 19);
   context.fillRect(x + facing * 8, y - 44, 4, 5);
@@ -276,7 +284,7 @@ function drawPerson(x, floorY, shirt, isPlayer = false, facing = 1, jumpHeight =
   context.fillRect(x + facing * 8, y - 37, 3, 2);
   context.fillStyle = shirt;
   context.fillRect(x - 12, y - 33, 25, 24);
-  context.fillRect(x + facing * 8, y - 30, 7, 18);
+  context.fillRect(x + facing * 8, y - 30 + Math.cos(gaitPhase) * gaitStrength * 2, 7, 18);
   context.fillStyle = isPlayer ? "#e8c86f" : "#e7dfc7";
   context.fillRect(x - 4, y - 31, 10, 4);
   context.fillRect(x + 2, y - 24, 3, 3);
@@ -284,25 +292,27 @@ function drawPerson(x, floorY, shirt, isPlayer = false, facing = 1, jumpHeight =
   context.fillStyle = "rgb(255 255 255 / 28%)";
   context.fillRect(x - 9, y - 29, 3, 14);
   context.fillStyle = "#51463a";
-  context.fillRect(x - 9, y - 10, 8, 10);
-  context.fillRect(x + 3, y - 10, 8, 10);
+  context.fillRect(x - 9 + stride, y - 10, 8, 10);
+  context.fillRect(x + 3 - stride, y - 10, 8, 10);
   context.fillStyle = "#2f2924";
-  context.fillRect(x - 10, y - 2, 10, 3);
-  context.fillRect(x + 2, y - 2, 10, 3);
+  context.fillRect(x - 10 + stride, y - 2, 10, 3);
+  context.fillRect(x + 2 - stride, y - 2, 10, 3);
   context.restore();
 }
 
-function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false) {
+function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false, gaitPhase = 0, gaitStrength = 0) {
+  const stride = Math.sin(gaitPhase) * 3 * gaitStrength;
+  const bob = Math.abs(Math.sin(gaitPhase)) * 1.5 * gaitStrength;
   context.save();
-  context.translate(x, floorY);
-  context.scale(scale, scale);
-  context.translate(-x, -floorY);
   context.fillStyle = "rgb(38 57 45 / 35%)";
   context.fillRect(x - 38, floorY - 2, 76, 6);
+  context.translate(x, floorY - bob);
+  context.scale(scale, scale);
+  context.translate(-x, -floorY);
 
   context.fillStyle = "#292a2d";
-  context.fillRect(x - 22, floorY - 25, 13, 25);
-  context.fillRect(x + 10, floorY - 25, 13, 25);
+  context.fillRect(x - 22 + stride, floorY - 25, 13, 25);
+  context.fillRect(x + 10 - stride, floorY - 25, 13, 25);
   context.fillStyle = "#755b3b";
   context.fillRect(x - 28, floorY - 5, 23, 8);
   context.fillRect(x + 5, floorY - 5, 23, 8);
@@ -386,6 +396,141 @@ function drawMrsBlaidd(x, floorY, facing = -1, scale = 1.12, frontal = false) {
   context.fillRect(x + 4, floorY - 72, 4, 4);
   context.fillRect(x + 4, floorY - 60, 4, 4);
   context.fillRect(x + 4, floorY - 48, 4, 4);
+  context.restore();
+}
+
+function drawFlopsy(x, floorY, facing = 1, jumpHeight = 0, gaitPhase = 0, gaitStrength = 0) {
+  const stride = Math.sin(gaitPhase) * 5 * gaitStrength;
+  const bob = Math.abs(Math.sin(gaitPhase)) * 2.5 * gaitStrength;
+  const basketBob = Math.cos(gaitPhase) * 2 * gaitStrength;
+  const side = facing >= 0 ? 1 : -1;
+  const basketX = x + side * 76 + Math.sin(gaitPhase) * 2 * gaitStrength;
+  const basketY = floorY + basketBob;
+
+  context.save();
+  context.fillStyle = "rgb(38 57 45 / 30%)";
+  context.fillRect(x - 44, floorY - 2, 88, 6);
+  context.translate(x, floorY - jumpHeight - bob);
+  context.scale(1.05, 1.05);
+  context.translate(-x, -floorY);
+
+  context.lineCap = "round";
+  context.lineWidth = 14;
+  context.strokeStyle = "#e8b8b2";
+  context.beginPath();
+  context.moveTo(x + side * 20, floorY - 82);
+  context.lineTo(x + side * 52, basketY - 48);
+  context.stroke();
+  context.fillStyle = "#e8b8b2";
+  context.beginPath();
+  context.arc(x + side * 53, basketY - 47, 10, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#e8b8b2";
+  context.fillRect(x - 20 + stride, floorY - 25, 13, 25);
+  context.fillRect(x + 7 - stride, floorY - 25, 13, 25);
+  context.fillStyle = "#f2d879";
+  context.beginPath();
+  context.ellipse(x - 22 + stride, floorY - 1, 18, 9, -0.15, 0, Math.PI * 2);
+  context.ellipse(x + 21 - stride, floorY - 1, 18, 9, 0.15, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#fff3c0";
+  context.fillRect(x - 33 + stride, floorY - 3, 5, 3);
+  context.fillRect(x + 10 - stride, floorY - 3, 5, 3);
+
+  context.fillStyle = "#ffca88";
+  context.beginPath();
+  context.moveTo(x - 23, floorY - 92);
+  context.lineTo(x + 21, floorY - 92);
+  context.lineTo(x + 49, floorY - 22);
+  context.lineTo(x - 43, floorY - 22);
+  context.closePath();
+  context.fill();
+  context.fillStyle = "#f5ad6e";
+  context.fillRect(x - 29, floorY - 31, 65, 5);
+  context.fillRect(x - 19, floorY - 84, 38, 7);
+  context.fillStyle = "#fff5d5";
+  context.fillRect(x - 5, floorY - 78, 10, 20);
+  context.fillRect(x - 10, floorY - 73, 20, 10);
+  context.fillStyle = "#f2d879";
+  context.fillRect(x - 2, floorY - 70, 4, 4);
+
+  context.fillStyle = "#e8b8b2";
+  context.beginPath();
+  context.ellipse(x - 18, floorY - 119, 17, 48, -0.12, 0, Math.PI * 2);
+  context.ellipse(x + 17, floorY - 127, 17, 59, 0.12, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#d99698";
+  context.beginPath();
+  context.ellipse(x - 18, floorY - 119, 8, 36, -0.12, 0, Math.PI * 2);
+  context.ellipse(x + 17, floorY - 127, 8, 47, 0.12, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#e8b8b2";
+  context.beginPath();
+  context.ellipse(x, floorY - 91, 48, 47, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#f4c9bf";
+  context.beginPath();
+  context.ellipse(x - 31, floorY - 93, 14, 14, 0, 0, Math.PI * 2);
+  context.ellipse(x + 31, floorY - 93, 14, 14, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#ffffff";
+  context.beginPath();
+  context.ellipse(x - 17, floorY - 98, 11, 16, 0, 0, Math.PI * 2);
+  context.ellipse(x + 17, floorY - 98, 11, 16, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#83c2c7";
+  context.beginPath();
+  context.ellipse(x - 15, floorY - 97, 4, 9, 0, 0, Math.PI * 2);
+  context.ellipse(x + 19, floorY - 97, 4, 9, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#987d57";
+  context.fillRect(x - 27, floorY - 115, 20, 4);
+  context.fillRect(x + 7, floorY - 115, 20, 4);
+  context.fillStyle = "#c98382";
+  context.beginPath();
+  context.ellipse(x, floorY - 82, 6, 4, 0, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "#a66e6d";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(x, floorY - 78);
+  context.lineTo(x, floorY - 72);
+  context.lineTo(x - 7, floorY - 69);
+  context.moveTo(x, floorY - 72);
+  context.lineTo(x + 7, floorY - 69);
+  context.stroke();
+
+  context.strokeStyle = "#8e7753";
+  context.lineWidth = 5;
+  context.beginPath();
+  context.arc(basketX, basketY - 37, 25, Math.PI, 0);
+  context.stroke();
+  context.fillStyle = "#9b815b";
+  context.beginPath();
+  context.moveTo(basketX - 25, basketY - 37);
+  context.lineTo(basketX - 20, basketY - 8);
+  context.lineTo(basketX + 20, basketY - 8);
+  context.lineTo(basketX + 25, basketY - 37);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = "#6e5940";
+  context.lineWidth = 3;
+  for (let stripe = -14; stripe <= 14; stripe += 9) {
+    context.beginPath();
+    context.moveTo(basketX + stripe, basketY - 35);
+    context.lineTo(basketX + stripe * 0.7, basketY - 10);
+    context.stroke();
+  }
+  context.fillStyle = "#a64732";
+  context.beginPath();
+  context.ellipse(basketX, basketY - 35, 18, 8, -0.3, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#d58b54";
+  context.fillRect(basketX - 8, basketY - 39, 3, 3);
+  context.fillRect(basketX + 2, basketY - 34, 3, 3);
+
   context.restore();
 }
 
@@ -517,7 +662,7 @@ function drawPorch() {
   context.fillRect(584, 160, 76, 80);
   drawText("MRS. BLAIDD", 480, 70, 18, "#fffdf6", "center");
   drawText("FRONT DOOR", 480, 392, 15, "#26392d", "center");
-  drawPerson(player.x, player.y, "#a9473c", true, player.facing, player.jumpHeight);
+  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength);
   drawDialogue("Ring the bell", "A warm light glows beyond the curtains.");
 }
 
@@ -605,7 +750,7 @@ function drawKitchen(isFinal = false) {
   context.fillStyle = "#b4b5b6";
   context.fillRect(430, 403, 100, 4);
   drawMrsBlaidd(690, 410, -1);
-  drawPerson(player.x, player.y, "#a9473c", true, player.facing, player.jumpHeight);
+  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength);
   drawDialogue(isFinal ? "Something is wrong" : "A neighbor's kitchen", isFinal ? "The oven hums behind Mrs. Blaidd." : "Mrs. Blaidd has a recipe and a favor to ask.");
 }
 
@@ -659,7 +804,7 @@ function drawVillage() {
   context.fillStyle = "#48654a";
   context.fillRect(40, 350, 35, 70);
   drawText(stageIndex < ingredients.length ? "HOME" : "RETURN", 58, 258, 14, "#26392d", "center");
-  drawPerson(player.x, player.y, "#a9473c", true, player.facing, player.jumpHeight);
+  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength);
   drawDialogue("The neighborhood", stageIndex < ingredients.length ? `Next: ${ingredients[stageIndex].neighbor} at ${ingredients[stageIndex].title}.` : "All four ingredients are gathered. Go home.");
 }
 
@@ -693,15 +838,15 @@ function drawBattle() {
     drawText(ingredients[stageIndex].title.toUpperCase(), 480, 94, 18, "#26392d", "center");
   }
   if (boss) {
-    if (finalFight) drawMrsBlaidd(boss.x, boss.y, 0, 1.65, true);
-    else drawPerson(boss.x, boss.y, boss.color, false, -1);
+    if (finalFight) drawMrsBlaidd(boss.x, boss.y, 0, 1.65, true, boss.gaitPhase, boss.gaitStrength);
+    else drawPerson(boss.x, boss.y, boss.color, false, -1, 0, boss.gaitPhase, boss.gaitStrength);
     context.fillStyle = "#26392d";
     context.fillRect(375, 28, 210, 14);
     context.fillStyle = "#a9473c";
     context.fillRect(378, 31, 204 * (boss.hp / boss.maxHp), 8);
     drawText(`${boss.name}  ${boss.hp}/${boss.maxHp}`, 480, 22, 16, "#fffdf6", "center");
   }
-  drawPerson(player.x, player.y, "#a9473c", true, player.facing, player.jumpHeight);
+  drawFlopsy(player.x, player.y, player.facing, player.jumpHeight, walkClock, walkStrength);
   if (scene === "bossDialogue") {
     const line = bossDialogue[dialogueIndex];
     drawDialogue(line.speaker, line.text, "Press E to continue");
@@ -749,7 +894,13 @@ function update(delta) {
   if (keys.has("d") || keys.has("arrowright")) dx += 1;
   if (scene !== "ending" && scene !== "bossDialogue") {
     player.x = Math.max(28, Math.min(932, player.x + dx * speed));
-    if (dx !== 0) player.facing = Math.sign(dx);
+    if (dx !== 0) {
+      player.facing = Math.sign(dx);
+      walkClock += delta * 11;
+      walkStrength = Math.min(1, walkStrength + delta * 7);
+    } else {
+      walkStrength = Math.max(0, walkStrength - delta * 7);
+    }
     player.jumpHeight += player.jumpVelocity * delta;
     player.jumpVelocity -= 680 * delta;
     if (player.jumpHeight < 0) {
@@ -762,8 +913,13 @@ function update(delta) {
     const distance = player.x - boss.x;
     if (Math.abs(distance) > 42) {
       boss.x += Math.sign(distance) * 34 * delta;
+      boss.gaitPhase += delta * 9;
+      boss.gaitStrength = Math.min(1, boss.gaitStrength + delta * 7);
     } else if (player.jumpHeight > -24) {
+      boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
       takeDamage();
+    } else {
+      boss.gaitStrength = Math.max(0, boss.gaitStrength - delta * 7);
     }
   }
   attackCooldown = Math.max(0, attackCooldown - delta);
