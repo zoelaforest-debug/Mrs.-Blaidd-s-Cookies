@@ -262,34 +262,154 @@ function drawPerson(x, floorY, shirt, isPlayer = false, facing = 1, jumpHeight =
   context.fillRect(x - 17, floorY - 2, 34, 5);
   context.fillStyle = isPlayer ? "#e3c18b" : "#e4c9a5";
   context.fillRect(x - 8, y - 52, 18, 19);
+  context.fillRect(x + facing * 8, y - 44, 4, 5);
   context.fillStyle = isPlayer ? "#493b31" : "#b8b2a1";
   context.fillRect(x - 10, y - 57, 21, 9);
   context.fillRect(x - 10, y - 50, 5, 8);
+  context.fillRect(x - 8, y - 59, 14, 3);
   context.fillStyle = "#26392d";
   context.fillRect(x + facing * 4, y - 44, 3, 3);
+  context.fillRect(x + facing * 8, y - 37, 3, 2);
   context.fillStyle = shirt;
   context.fillRect(x - 12, y - 33, 25, 24);
   context.fillRect(x + facing * 8, y - 30, 7, 18);
+  context.fillStyle = isPlayer ? "#e8c86f" : "#e7dfc7";
+  context.fillRect(x - 4, y - 31, 10, 4);
+  context.fillRect(x + 2, y - 24, 3, 3);
+  context.fillRect(x + 2, y - 16, 3, 3);
+  context.fillStyle = "rgb(255 255 255 / 28%)";
+  context.fillRect(x - 9, y - 29, 3, 14);
   context.fillStyle = "#51463a";
   context.fillRect(x - 9, y - 10, 8, 10);
   context.fillRect(x + 3, y - 10, 8, 10);
+  context.fillStyle = "#2f2924";
+  context.fillRect(x - 10, y - 2, 10, 3);
+  context.fillRect(x + 2, y - 2, 10, 3);
+}
+
+function drawOutdoorBackdrop() {
+  context.fillStyle = "#70c8ed";
+  context.fillRect(0, 0, 960, 540);
+  context.fillStyle = "#ffe27c";
+  context.beginPath();
+  context.arc(830, 76, 35, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#fff0a3";
+  [[830, 28, 4, 12], [830, 112, 4, 12], [782, 76, 12, 4], [866, 76, 12, 4]].forEach(([x, y, width, height]) => {
+    context.fillRect(x, y, width, height);
+  });
+
+  context.fillStyle = "#f4fcff";
+  [[130, 105], [420, 72], [700, 145]].forEach(([x, y]) => {
+    context.beginPath();
+    context.arc(x, y, 22, 0, Math.PI * 2);
+    context.arc(x + 25, y - 10, 28, 0, Math.PI * 2);
+    context.arc(x + 55, y, 21, 0, Math.PI * 2);
+    context.fillRect(x - 1, y - 1, 57, 22);
+    context.fill();
+    context.fillStyle = "#ffffff";
+    context.fillRect(x + 9, y - 17, 18, 4);
+    context.fillStyle = "#f4fcff";
+  });
+
+  context.fillStyle = "#9cda7d";
+  context.beginPath();
+  context.moveTo(0, 340);
+  context.bezierCurveTo(180, 260, 310, 315, 480, 330);
+  context.bezierCurveTo(660, 350, 800, 260, 960, 300);
+  context.lineTo(960, 540);
+  context.lineTo(0, 540);
+  context.closePath();
+  context.fill();
+  context.fillStyle = "#70bd55";
+  context.beginPath();
+  context.moveTo(0, 380);
+  context.bezierCurveTo(180, 330, 340, 385, 520, 365);
+  context.bezierCurveTo(710, 340, 820, 390, 960, 350);
+  context.lineTo(960, 540);
+  context.lineTo(0, 540);
+  context.closePath();
+  context.fill();
+
+  const grassPixels = [
+    [18, 351], [78, 365], [142, 344], [226, 359], [275, 374], [329, 349],
+    [376, 365], [462, 356], [525, 347], [582, 366], [640, 350], [742, 359],
+    [785, 344], [887, 358], [938, 371], [47, 529], [127, 514], [225, 532],
+    [311, 510], [427, 529], [588, 522], [684, 530], [835, 516], [942, 529]
+  ];
+  context.fillStyle = "#a2d96d";
+  grassPixels.forEach(([x, y], index) => {
+    context.fillRect(x, y, index % 3 === 0 ? 5 : 3, index % 2 === 0 ? 4 : 3);
+  });
+
+  const flowers = [
+    [24, 382, "#fff8e8"], [64, 467, "#f5a9c5"], [105, 398, "#fff3a3"],
+    [158, 505, "#fff8e8"], [201, 375, "#eeb0d1"], [248, 482, "#fff3a3"],
+    [298, 396, "#fff8e8"], [346, 520, "#f5a9c5"], [394, 378, "#fff3a3"],
+    [449, 489, "#fff8e8"], [506, 405, "#f5a9c5"], [552, 515, "#fff3a3"],
+    [606, 380, "#fff8e8"], [658, 475, "#f5a9c5"], [708, 398, "#fff3a3"],
+    [761, 510, "#fff8e8"], [812, 372, "#f5a9c5"], [864, 468, "#fff3a3"],
+    [916, 397, "#fff8e8"]
+  ];
+  flowers.forEach(([x, y, color]) => {
+    context.strokeStyle = "#378c4a";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(x, y + 3);
+    context.lineTo(x - 1, y + 12);
+    context.stroke();
+    context.fillStyle = color;
+    for (let petal = 0; petal < 5; petal += 1) {
+      const angle = (petal / 5) * Math.PI * 2;
+      context.beginPath();
+      context.arc(x + Math.cos(angle) * 4, y + Math.sin(angle) * 4, 2.5, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.fillStyle = "#f5c84f";
+    context.beginPath();
+    context.arc(x, y, 2.5, 0, Math.PI * 2);
+    context.fill();
+  });
 }
 
 function drawPorch() {
-  context.fillStyle = "#83a46d";
-  context.fillRect(0, 0, 960, 540);
-  context.fillStyle = "#c5b88e";
-  context.fillRect(0, 410, 960, 130);
-  context.fillStyle = "#b7a678";
-  context.fillRect(0, 410, 960, 14);
+  drawOutdoorBackdrop();
+  context.fillStyle = "#d8bd82";
+  context.fillRect(420, 365, 120, 175);
+  context.fillStyle = "#c4a66a";
+  context.fillRect(410, 365, 140, 16);
   context.fillStyle = "#eadbb5";
   context.fillRect(260, 100, 440, 265);
   context.fillStyle = "#a9473c";
   context.fillRect(235, 82, 490, 38);
   context.fillStyle = "#48654a";
   context.fillRect(415, 207, 130, 158);
+  context.fillStyle = "#354c3a";
+  context.fillRect(425, 218, 110, 53);
+  context.fillRect(425, 281, 110, 72);
+  context.fillStyle = "#607b55";
+  context.fillRect(435, 228, 90, 34);
   context.fillStyle = "#d5a847";
   context.fillRect(528, 278, 8, 8);
+  context.fillStyle = "#9b533e";
+  for (let x = 245; x < 710; x += 38) {
+    context.fillRect(x, 91, 28, 6);
+    context.fillRect(x + 8, 102, 12, 4);
+  }
+  context.fillStyle = "#d7c58e";
+  context.fillRect(294, 154, 88, 6);
+  context.fillRect(578, 154, 88, 6);
+  context.fillStyle = "#f6df9c";
+  context.fillRect(336, 160, 4, 80);
+  context.fillRect(620, 160, 4, 80);
+  context.fillStyle = "#6e8d61";
+  context.fillRect(292, 244, 92, 8);
+  context.fillRect(576, 244, 92, 8);
+  context.fillStyle = "#5c3b25";
+  context.fillRect(432, 286, 6, 6);
+  context.fillRect(459, 286, 6, 6);
+  context.fillRect(486, 286, 6, 6);
+  context.fillRect(513, 286, 6, 6);
   context.fillStyle = "#7892a0";
   context.fillRect(300, 160, 76, 80);
   context.fillRect(584, 160, 76, 80);
@@ -326,6 +446,10 @@ function drawKitchen(isFinal = false) {
     context.strokeStyle = "#563820";
     context.lineWidth = 7;
     context.strokeRect(x + 8, 281, 110, 100);
+    context.fillStyle = "#93683e";
+    context.fillRect(x + 15, 290, 5, 76);
+    context.fillRect(x + 24, 289, 68, 3);
+    context.fillRect(x + 29, 373, 73, 3);
     context.fillStyle = "#563820";
     context.fillRect(x + 102, 327, 6, 8);
     context.fillStyle = "#795332";
@@ -342,6 +466,9 @@ function drawKitchen(isFinal = false) {
   context.fillRect(376, 199, 208, 22);
   context.fillStyle = "#424344";
   context.fillRect(392, 217, 176, 12);
+  context.fillStyle = "#aeb0b1";
+  context.fillRect(405, 205, 150, 4);
+  context.fillRect(414, 246, 132, 4);
   context.fillStyle = "#353637";
   for (const x of [423, 480, 537]) {
     context.beginPath();
@@ -369,22 +496,25 @@ function drawKitchen(isFinal = false) {
   context.fill();
   context.fillStyle = "#99999a";
   context.fillRect(396, 250, 168, 10);
+  context.fillStyle = "#c2c3c4";
+  context.fillRect(424, 253, 112, 4);
   context.fillStyle = "#393a3b";
   context.fillRect(399, 398, 162, 10);
+  context.fillStyle = "#b4b5b6";
+  context.fillRect(430, 403, 100, 4);
   drawPerson(690, 410, isFinal ? "#44362f" : "#738b65", false, -1);
   drawPerson(player.x, player.y, "#a9473c", true, player.facing, player.jumpHeight);
   drawDialogue(isFinal ? "Something is wrong" : "A neighbor's kitchen", isFinal ? "The oven hums behind Mrs. Blaidd." : "Mrs. Blaidd has a recipe and a favor to ask.");
 }
 
 function drawVillage() {
-  context.fillStyle = "#7d9d68";
-  context.fillRect(0, 0, 960, 540);
-  context.fillStyle = "#cbb98c";
-  context.fillRect(0, 420, 960, 120);
-  context.fillStyle = "#b8a779";
+  drawOutdoorBackdrop();
+  context.fillStyle = "#d5c18e";
+  context.fillRect(0, 420, 960, 70);
+  context.fillStyle = "#c2ad79";
   context.fillRect(0, 420, 960, 8);
-  context.fillStyle = "#9e8a65";
-  context.fillRect(0, 440, 960, 5);
+  context.fillStyle = "#e5d19c";
+  context.fillRect(0, 480, 960, 8);
   const points = [{ x: 140 }, { x: 365 }, { x: 595 }, { x: 820 }];
   points.forEach((point, index) => {
     const definition = ingredients[index];
@@ -393,11 +523,28 @@ function drawVillage() {
     context.fillRect(point.x - 62, 250, 124, 170);
     context.fillStyle = "#a9473c";
     context.fillRect(point.x - 72, 232, 144, 24);
+    context.fillStyle = "#cf7657";
+    for (let tile = 0; tile < 5; tile += 1) {
+      context.fillRect(point.x - 65 + tile * 28, 235, 18, 5);
+      context.fillRect(point.x - 52 + tile * 28, 246, 18, 4);
+    }
     context.fillStyle = "#e8d9b6";
     context.fillRect(point.x - 45, 277, 36, 44);
     context.fillRect(point.x + 10, 277, 36, 44);
+    context.fillStyle = "#82c4d2";
+    context.fillRect(point.x - 41, 281, 28, 36);
+    context.fillRect(point.x + 14, 281, 28, 36);
+    context.fillStyle = "#e8d9b6";
+    context.fillRect(point.x - 28, 281, 3, 36);
+    context.fillRect(point.x - 41, 297, 28, 3);
+    context.fillRect(point.x + 27, 281, 3, 36);
+    context.fillRect(point.x + 14, 297, 28, 3);
     context.fillStyle = "#48654a";
     context.fillRect(point.x - 13, 355, 26, 65);
+    context.fillStyle = "#9c7048";
+    context.fillRect(point.x - 9, 363, 18, 49);
+    context.fillStyle = "#f4d576";
+    context.fillRect(point.x + 5, 386, 3, 4);
     drawText(cleared ? `${definition.item} ✓` : definition.title, point.x, 217, 16, "#26392d", "center");
     if (index === stageIndex && stageIndex < ingredients.length) {
       context.fillStyle = "#fff4bf";
@@ -424,6 +571,14 @@ function drawBattle() {
   context.strokeStyle = finalFight ? "#d18b50" : "#e1d3a6";
   context.lineWidth = 8;
   context.strokeRect(16, 120, 928, 215);
+  context.fillStyle = finalFight ? "#b96b46" : "#c1aa7d";
+  for (let row = 0; row < 5; row += 1) {
+    for (let column = 0; column < 16; column += 1) {
+      const offset = row % 2 === 0 ? 0 : 20;
+      context.fillRect(28 + column * 58 + offset, 140 + row * 34, 24, 5);
+      context.fillRect(44 + column * 58 + offset, 152 + row * 34, 5, 13);
+    }
+  }
   if (finalFight) {
     context.fillStyle = "#e98b46";
     context.fillRect(400, 74, 160, 28);
