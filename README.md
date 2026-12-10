@@ -7,9 +7,9 @@ Open `index.html` in a browser. The game has no build step or external dependenc
 
 - Walk to Mrs. Blaidd's front door and press `E`.
 - Talk to Mrs. Blaidd in the kitchen to start the ingredient hunt.
-- Visit each marked neighbor in order and press `E` to begin their encounter.
+- Visit each marked neighbor in order and press `E` to talk. Press it again to advance the conversation and begin the encounter.
 - Move close to a neighbor and press `Space` to swing. Keep away from their attacks.
 - Gather flour, butter, sugar, and eggs, then return to the kitchen.
-- Use `WASD` or the arrow keys to move. Touch controls are available on small screens.
+- Use `A`/`D` or the left/right arrow keys to move, and `W` or the up arrow to jump. Touch controls are available on small screens.
 
-The prototype includes four escalating neighbor fights, a final encounter with Mrs. Blaidd, health, ingredient tracking, and a restart button. The pixel art is drawn in Canvas and is intentionally placeholder art.
+The prototype uses a side-view horizontal layout and includes four escalating neighbor fights, a final encounter with Mrs. Blaidd, health, ingredient tracking, and a restart button. The pixel art is drawn in Canvas and is intentionally placeholder art.

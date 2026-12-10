@@ -21,7 +21,7 @@
     <div class="game-layout">
       <section class="play-area" aria-label="Game">
         <div class="canvas-wrap">
-          <canvas id="game" width="960" height="540" aria-label="Top-down pixel adventure game"></canvas>
+          <canvas id="game" width="960" height="540" aria-label="Side-view horizontal pixel adventure game"></canvas>
         </div>
         <p class="game-status" id="game-status" role="status" aria-live="polite">Walk to the front door and press E.</p>
       </section>
@@ -42,15 +42,15 @@
         </section>
         <section class="status-block controls">
           <h2>Controls</h2>
-          <p><kbd>WASD</kbd> or <kbd>↑↓←→</kbd> Move</p>
+          <p><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←→</kbd> Move</p>
+          <p><kbd>W</kbd>/<kbd>↑</kbd> Jump</p>
           <p><kbd>E</kbd> Interact</p>
           <p><kbd>Space</kbd> Swing</p>
         </section>
         <div class="touch-controls" aria-label="Touch controls">
           <div class="dpad">
-            <button type="button" data-control="ArrowUp" aria-label="Move up">↑</button>
+            <button type="button" data-control="ArrowUp" aria-label="Jump">↑</button>
             <button type="button" data-control="ArrowLeft" aria-label="Move left">←</button>
-            <button type="button" data-control="ArrowDown" aria-label="Move down">↓</button>
             <button type="button" data-control="ArrowRight" aria-label="Move right">→</button>
           </div>
           <div class="action-pad">
