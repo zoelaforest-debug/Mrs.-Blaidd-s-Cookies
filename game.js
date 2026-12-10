@@ -265,35 +265,14 @@ function attack() {
   const horizontalDistance = player.x - boss.x;
   const isMehlFight = !finalFight && stageIndex === 1;
   const isRoeFight = !finalFight && stageIndex === 3;
-  if (isMehlFight) {
-    const isBehind = horizontalDistance * boss.facing < 0;
-    const isFacingMehl = player.facing === Math.sign(-horizontalDistance);
-    if (Math.abs(horizontalDistance) >= 118) {
-      setMessage("Get closer to Mehl before kicking.");
-      return;
-    }
-    if (!isBehind || !isFacingMehl) {
-      setMessage("Mehl is watching the front! Get behind him and face him to kick.");
-      return;
-    }
-  } else if (isRoeFight) {
-    if (Math.abs(horizontalDistance) >= 112) {
-      setMessage("Get close to Roe before kicking.");
-      return;
-    }
-    if (boss.roeState !== "recovery") {
-      setMessage("Jump over Roe's scratch and tail whip, then kick while he recovers.");
-      return;
-    }
-  } else if (Math.abs(horizontalDistance) >= 94) {
+  const kickRange = isMehlFight ? 118 : isRoeFight ? 112 : 94;
+  if (Math.abs(horizontalDistance) >= kickRange) {
     attackCooldown = 0.42;
     return;
   }
   attackCooldown = 0.42;
-  if (isMehlFight || isRoeFight || Math.abs(horizontalDistance) < 94) {
-    boss.hp -= 1;
-    if (boss.hp <= 0) finishBattle();
-  }
+  boss.hp -= 1;
+  if (boss.hp <= 0) finishBattle();
 }
 
 function handleKeyDown(event) {
@@ -1756,11 +1735,11 @@ function drawBattle() {
   } else if (scene === "battle" && !finalFight && stageIndex === 0) {
     drawDialogue("Pod's tongue attack", "Jump or retreat to dodge; kick to reduce Pod's health.");
   } else if (scene === "battle" && !finalFight && stageIndex === 1) {
-    drawDialogue("Mehl is chasing Flopsy", "Run to evade, get behind him, then kick to reduce his health.");
+    drawDialogue("Mehl is chasing Flopsy", "Keep moving to evade him; close kicks from any side reduce his health.");
   } else if (scene === "battle" && !finalFight && stageIndex === 2) {
     drawDialogue("Candy's wing gust", "Move to dodge the wind; kick to reduce Candy's health.");
   } else if (scene === "battle" && !finalFight && stageIndex === 3) {
-    drawDialogue("Roe's scratch and tail whip", "Jump to dodge, then kick Roe to reduce his health.");
+    drawDialogue("Roe's scratch and tail whip", "Jump to dodge; kick whenever you're close to reduce his health.");
   } else {
     drawDialogue("Face the neighbor", "Dodge to stay safe; press Space to kick and reduce boss health.");
   }
